@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #f3f8f4;
+  --color-brand-100: #e3efe6;
+  --color-brand-200: #c5decc;
+  --color-brand-300: #98c4a5;
+  --color-brand-400: #66a478;
+  --color-brand-500: #44875a;
+  --color-brand-600: #326c45;
+  --color-brand-700: #285738;
+  --color-brand-800: #21452e;
+  --color-brand-900: #1c3927;
+  --color-brand-950: #0f2016;
+
+  --color-gold-50: #fdf9ef;
+  --color-gold-100: #f9efd5;
+  --color-gold-200: #f2dcaa;
+  --color-gold-300: #e9c373;
+  --color-gold-400: #e0a644;
+  --color-gold-500: #d48c28;
+  --color-gold-600: #b96d1e;
+  --color-gold-700: #9a501c;
+  --color-gold-800: #7e401e;
+  --color-gold-900: #68361c;
+
+  --color-earth-50: #faf8f5;
+  --color-earth-100: #f3efe8;
+  --color-earth-200: #e6ddd0;
+  --color-earth-300: #d4c5b0;
+  --color-earth-400: #bfa68c;
+  --color-earth-500: #ad8e70;
+  --color-earth-600: #9f7b60;
+  --color-earth-700: #856450;
+  --color-earth-800: #6d5344;
+  --color-earth-900: #5a4539;
+
+  --color-ink: #0c1210;
+  --color-ink-muted: #4a5560;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f7f5f1;
+  --color-border: #e5dfd5;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-surface-muted text-ink font-sans antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgb(68 135 90 / 0.08), transparent),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgb(212 140 40 / 0.06), transparent);
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .gradient-brand {
+    background: linear-gradient(135deg, var(--color-brand-700) 0%, var(--color-brand-900) 50%, var(--color-ink) 100%);
+  }
+
+  .gradient-gold {
+    background: linear-gradient(135deg, var(--color-gold-400), var(--color-gold-600));
+  }
+
+  .shadow-soft {
+    box-shadow:
+      0 1px 2px rgb(12 18 16 / 0.04),
+      0 8px 24px rgb(12 18 16 / 0.06);
+  }
+
+  .shadow-elevated {
+    box-shadow:
+      0 4px 6px rgb(12 18 16 / 0.04),
+      0 16px 40px rgb(12 18 16 / 0.1);
+  }
+}
