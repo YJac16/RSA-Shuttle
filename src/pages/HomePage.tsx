@@ -163,7 +163,7 @@ function HowItWorks() {
               <h3 className="font-display font-semibold text-lg">{s.title}</h3>
               <p className="mt-1.5 text-sm text-ink-muted">{s.desc}</p>
               {i < steps.length - 1 && (
-                <ArrowDown className="hidden lg:block absolute -right-3 top-6 h-5 w-5 text-gold-400 rotate-[-90deg]" />
+                <ArrowDown className="hidden lg:block absolute -right-3 top-6 h-5 w-5 text-gold-400 -rotate-90" />
               )}
             </motion.div>
           ))}

@@ -101,3 +101,16 @@
       0 16px 40px rgb(12 18 16 / 0.1);
   }
 }
+
+/* Checkbox checked/unchecked styles live here so Tailwind IntelliSense
+   does not flag mutually exclusive data-state utilities as conflicts. */
+.rsa-checkbox {
+  border-color: var(--color-border);
+  background-color: white;
+}
+
+.rsa-checkbox[data-state='checked'] {
+  border-color: var(--color-brand-700);
+  background-color: var(--color-brand-700);
+  color: white;
+}
