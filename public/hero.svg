@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="RSA Shuttle corridor">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c3927"/>
+      <stop offset="55%" stop-color="#285738"/>
+      <stop offset="100%" stop-color="#0c1210"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2a2f2c"/>
+      <stop offset="100%" stop-color="#1a1e1c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <ellipse cx="1280" cy="180" rx="220" ry="90" fill="#d48c28" opacity="0.25"/>
+  <path d="M0 520 C400 460, 800 560, 1600 480 L1600 900 L0 900 Z" fill="#21452e" opacity="0.55"/>
+  <path d="M0 620 C500 580, 900 700, 1600 640 L1600 900 L0 900 Z" fill="url(#road)"/>
+  <path d="M0 720 L1600 700" stroke="#e0a644" stroke-width="6" stroke-dasharray="40 28" opacity="0.7"/>
+  <!-- Coaster silhouette -->
+  <g transform="translate(520 480)">
+    <rect x="40" y="40" width="420" height="120" rx="28" fill="#0f2016"/>
+    <rect x="70" y="55" width="90" height="55" rx="8" fill="#c5decc" opacity="0.85"/>
+    <rect x="175" y="55" width="90" height="55" rx="8" fill="#c5decc" opacity="0.7"/>
+    <rect x="280" y="55" width="90" height="55" rx="8" fill="#c5decc" opacity="0.55"/>
+    <rect x="380" y="55" width="55" height="55" rx="8" fill="#e9c373" opacity="0.8"/>
+    <circle cx="120" cy="170" r="28" fill="#1a1e1c" stroke="#e0a644" stroke-width="4"/>
+    <circle cx="360" cy="170" r="28" fill="#1a1e1c" stroke="#e0a644" stroke-width="4"/>
+  </g>
+  <text x="80" y="120" fill="#f2dcaa" font-family="Georgia, serif" font-size="42" opacity="0.9">Cape Town ’ Eastern Cape</text>
+</svg>

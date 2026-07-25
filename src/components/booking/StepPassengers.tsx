@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Minus, Plus, Loader2 } from 'lucide-react'
 import { useBooking } from '@/context/BookingContext'
+import { useLanguage } from '@/context/LanguageContext'
 import { Button } from '@/components/ui/button'
 import { getTripAvailability } from '@/lib/api'
+import { WaitlistForm } from '@/components/WaitlistForm'
 import { formatCurrency } from '@/lib/utils'
 import { PRICE_PER_PERSON, MAX_CAPACITY } from '@/lib/constants'
 
 export function StepPassengers() {
   const { draft, setPassengerCount, setStep, total } = useBooking()
+  const { t } = useLanguage()
   const [remaining, setRemaining] = useState(MAX_CAPACITY)
   const [loading, setLoading] = useState(true)
 
@@ -29,10 +32,8 @@ export function StepPassengers() {
 
   return (
     <div>
-      <h2 className="font-display text-2xl sm:text-3xl font-bold">Passengers</h2>
-      <p className="mt-2 text-ink-muted">
-        How many seats do you need? Maximum {MAX_CAPACITY} per trip.
-      </p>
+      <h2 className="font-display text-2xl sm:text-3xl font-bold">{t('pax.title')}</h2>
+      <p className="mt-2 text-ink-muted">{t('pax.subtitle')}</p>
 
       {loading ? (
         <div className="mt-10 flex items-center gap-2 text-ink-muted">
@@ -40,12 +41,25 @@ export function StepPassengers() {
           Loading availability…
         </div>
       ) : fullyBooked ? (
-        <div className="mt-10 rounded-2xl bg-red-50 border border-red-200 px-6 py-8 text-center">
-          <p className="font-display text-2xl font-bold text-red-700">Fully Booked</p>
-          <p className="mt-2 text-sm text-red-600">Please choose another date.</p>
-          <Button className="mt-6" variant="outline" onClick={() => setStep(2)}>
-            Change Date
-          </Button>
+        <div className="mt-10 rounded-2xl bg-red-50 border border-red-200 px-6 py-8 text-left sm:text-center">
+          <p className="font-display text-2xl font-bold text-red-700 text-center">Fully Booked</p>
+          <p className="mt-2 text-sm text-red-600 text-center">
+            This departure is full. Join the waiting list or choose another date.
+          </p>
+          {draft.tripDate && draft.direction && (
+            <div className="mt-6 max-w-md mx-auto text-left">
+              <WaitlistForm
+                tripDate={draft.tripDate}
+                direction={draft.direction}
+                seatsWanted={draft.passengerCount}
+              />
+            </div>
+          )}
+          <div className="text-center">
+            <Button className="mt-6" variant="outline" onClick={() => setStep(2)}>
+              Change Date
+            </Button>
+          </div>
         </div>
       ) : (
         <>
@@ -98,13 +112,13 @@ export function StepPassengers() {
             </div>
           </div>
 
-          <div className="mt-8 flex justify-between">
+          <div className="mt-8 flex justify-between gap-3 sticky bottom-3 z-10 sm:static bg-white/90 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none rounded-2xl sm:rounded-none p-2 sm:p-0 border sm:border-0 border-border shadow-soft sm:shadow-none">
             <Button variant="ghost" onClick={() => setStep(2)}>
               <ArrowLeft className="h-4 w-4" />
-              Back
+              {t('book.back')}
             </Button>
             <Button size="lg" onClick={() => setStep(4)}>
-              Continue
+              {t('book.continue')}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Download, Search, Loader2 } from 'lucide-react'
+import { CheckCircle2, Download, MessageCircle, Search, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { listBookings, updateBookingStatus } from '@/lib/api'
+import { listBookings, markBookingPaid, updateBookingStatus } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -19,6 +19,8 @@ import {
   formatCurrency,
   formatShortDate,
 } from '@/lib/utils'
+import { CONTACT } from '@/lib/constants'
+import { digitsOnly } from '@/lib/validation'
 import type { Booking, BookingStatus, Direction } from '@/types'
 
 export function AdminBookingsPage() {
@@ -28,6 +30,10 @@ export function AdminBookingsPage() {
   const [date, setDate] = useState('')
   const [direction, setDirection] = useState<Direction | 'all'>('all')
   const [status, setStatus] = useState<BookingStatus | 'all'>('all')
+  const [pendingOnly, setPendingOnly] = useState(false)
+  const [popFor, setPopFor] = useState<string | null>(null)
+  const [popNote, setPopNote] = useState('')
+  const [popUrl, setPopUrl] = useState('')
 
   async function load() {
     setLoading(true)
@@ -36,7 +42,8 @@ export function AdminBookingsPage() {
         search: search || undefined,
         date: date || undefined,
         direction,
-        status,
+        status: pendingOnly ? 'pending' : status,
+        pendingPayment: pendingOnly || undefined,
       })
       setBookings(data)
     } catch (e) {
@@ -48,7 +55,7 @@ export function AdminBookingsPage() {
 
   useEffect(() => {
     load()
-  }, [date, direction, status])
+  }, [date, direction, status, pendingOnly])
 
   async function changeStatus(id: string, next: BookingStatus) {
     try {
@@ -57,6 +64,19 @@ export function AdminBookingsPage() {
       load()
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Update failed')
+    }
+  }
+
+  async function confirmPaid(id: string) {
+    try {
+      await markBookingPaid(id, popNote || undefined, popUrl || undefined)
+      toast.success('Marked paid & confirmed')
+      setPopFor(null)
+      setPopNote('')
+      setPopUrl('')
+      load()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Failed to confirm payment')
     }
   }
 
@@ -81,6 +101,8 @@ export function AdminBookingsPage() {
         direction: b.direction,
         status: b.status,
         payment_status: b.payment_status,
+        expires_at: b.expires_at ?? '',
+        pop_note: b.pop_note ?? '',
         total_price: b.total_price,
         passenger_name: `${p.name} ${p.surname}`,
         phone: p.phone,
@@ -88,9 +110,20 @@ export function AdminBookingsPage() {
         seat: 'seat_number' in p ? p.seat_number : '',
         pickup: 'pickup' in p ? p.pickup : '',
         dropoff: 'dropoff' in p ? p.dropoff : '',
+        cancel_requested: b.cancel_requested ? 'yes' : '',
+        change_request: b.change_request ?? '',
       }))
     })
     downloadCsv(`rsa-bookings-${new Date().toISOString().slice(0, 10)}.csv`, rows)
+  }
+
+  function waConfirm(b: Booking) {
+    const phone = digitsOnly(b.customer_phone)
+    const local = phone.startsWith('27') ? phone : phone.replace(/^0/, '27')
+    const text = encodeURIComponent(
+      `Hi ${b.customer_name}, your RSA Shuttle booking ${b.booking_reference} is confirmed. See you on ${b.trip_date}. — ${CONTACT.email}`,
+    )
+    return `https://wa.me/${local}?text=${text}`
   }
 
   return (
@@ -98,12 +131,22 @@ export function AdminBookingsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold">Bookings</h1>
-          <p className="text-ink-muted mt-1 text-sm">Search, filter, and manage bookings</p>
+          <p className="text-ink-muted mt-1 text-sm">
+            Search, confirm EFT payments, and manage requests
+          </p>
         </div>
-        <Button variant="secondary" onClick={exportCsv} disabled={bookings.length === 0}>
-          <Download className="h-4 w-4" />
-          Export CSV
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={pendingOnly ? 'default' : 'secondary'}
+            onClick={() => setPendingOnly((v) => !v)}
+          >
+            Pending payment
+          </Button>
+          <Button variant="secondary" onClick={exportCsv} disabled={bookings.length === 0}>
+            <Download className="h-4 w-4" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -134,7 +177,10 @@ export function AdminBookingsPage() {
           </Select>
           <Select
             value={status}
-            onValueChange={(v) => setStatus(v as BookingStatus | 'all')}
+            onValueChange={(v) => {
+              setPendingOnly(false)
+              setStatus(v as BookingStatus | 'all')
+            }}
           >
             <SelectTrigger>
               <SelectValue placeholder="Status" />
@@ -144,6 +190,7 @@ export function AdminBookingsPage() {
               <SelectItem value="pending">Pending</SelectItem>
               <SelectItem value="confirmed">Confirmed</SelectItem>
               <SelectItem value="cancelled">Cancelled</SelectItem>
+              <SelectItem value="expired">Expired</SelectItem>
               <SelectItem value="completed">Completed</SelectItem>
             </SelectContent>
           </Select>
@@ -164,7 +211,7 @@ export function AdminBookingsPage() {
           ) : bookings.length === 0 ? (
             <p className="text-sm text-ink-muted py-8 text-center">No bookings match filters.</p>
           ) : (
-            <table className="w-full text-sm text-left min-w-[720px]">
+            <table className="w-full text-sm text-left min-w-[860px]">
               <thead>
                 <tr className="border-b border-border text-ink-muted text-xs uppercase tracking-wide">
                   <th className="pb-3 pr-3 font-medium">Reference</th>
@@ -178,9 +225,17 @@ export function AdminBookingsPage() {
               </thead>
               <tbody>
                 {bookings.map((b) => (
-                  <tr key={b.id} className="border-b border-border/70 last:border-0">
+                  <tr key={b.id} className="border-b border-border/70 last:border-0 align-top">
                     <td className="py-3 pr-3 font-semibold whitespace-nowrap">
                       {b.booking_reference}
+                      {b.cancel_requested && (
+                        <div className="text-[10px] text-red-600 font-medium">Cancel requested</div>
+                      )}
+                      {b.change_request && (
+                        <div className="text-[10px] text-gold-700 max-w-[140px] truncate">
+                          Change: {b.change_request}
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 pr-3">
                       <div className="font-medium">
@@ -202,7 +257,7 @@ export function AdminBookingsPage() {
                         variant={
                           b.status === 'confirmed'
                             ? 'success'
-                            : b.status === 'cancelled'
+                            : b.status === 'cancelled' || b.status === 'expired'
                               ? 'danger'
                               : b.status === 'completed'
                                 ? 'muted'
@@ -211,22 +266,81 @@ export function AdminBookingsPage() {
                       >
                         {b.status}
                       </Badge>
+                      {b.payment_status === 'pending' && b.status === 'pending' && (
+                        <div className="text-[10px] text-ink-muted mt-1">Awaiting EFT</div>
+                      )}
                     </td>
-                    <td className="py-3">
-                      <Select
-                        value={b.status}
-                        onValueChange={(v) => changeStatus(b.id, v as BookingStatus)}
-                      >
-                        <SelectTrigger className="h-9 w-[130px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pending">Pending</SelectItem>
-                          <SelectItem value="confirmed">Confirmed</SelectItem>
-                          <SelectItem value="cancelled">Cancelled</SelectItem>
-                          <SelectItem value="completed">Completed</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    <td className="py-3 space-y-2">
+                      {b.status === 'pending' && b.payment_status === 'pending' && (
+                        <div className="space-y-1">
+                          {popFor === b.id ? (
+                            <div className="space-y-1.5 max-w-[200px]">
+                              <Input
+                                placeholder="POP note"
+                                value={popNote}
+                                onChange={(e) => setPopNote(e.target.value)}
+                                className="h-8 text-xs"
+                              />
+                              <Input
+                                placeholder="POP link (optional)"
+                                value={popUrl}
+                                onChange={(e) => setPopUrl(e.target.value)}
+                                className="h-8 text-xs"
+                              />
+                              <div className="flex gap-1">
+                                <Button size="sm" className="h-8" onClick={() => confirmPaid(b.id)}>
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  Confirm
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-8"
+                                  onClick={() => setPopFor(null)}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            </div>
+                          ) : (
+                            <Button
+                              size="sm"
+                              className="h-8"
+                              onClick={() => {
+                                setPopFor(b.id)
+                                setPopNote('')
+                                setPopUrl('')
+                              }}
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Mark paid
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                      <div className="flex flex-wrap gap-1">
+                        <Button size="sm" variant="outline" className="h-8" asChild>
+                          <a href={waConfirm(b)} target="_blank" rel="noreferrer">
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            WhatsApp
+                          </a>
+                        </Button>
+                        <Select
+                          value={b.status}
+                          onValueChange={(v) => changeStatus(b.id, v as BookingStatus)}
+                        >
+                          <SelectTrigger className="h-8 w-[120px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="confirmed">Confirmed</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                            <SelectItem value="expired">Expired</SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </td>
                   </tr>
                 ))}

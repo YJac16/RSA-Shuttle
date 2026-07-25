@@ -3,6 +3,7 @@ import { DayPicker } from 'react-day-picker'
 import { format, parseISO, startOfDay, isBefore } from 'date-fns'
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
 import { useBooking } from '@/context/BookingContext'
+import { useLanguage } from '@/context/LanguageContext'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { getTripAvailability } from '@/lib/api'
@@ -12,6 +13,7 @@ import 'react-day-picker/style.css'
 
 export function StepDate() {
   const { draft, setTripDate, setStep } = useBooking()
+  const { t } = useLanguage()
   const [availability, setAvailability] = useState<{
     remaining: number
     booked: number
@@ -46,12 +48,8 @@ export function StepDate() {
 
   return (
     <div>
-      <h2 className="font-display text-2xl sm:text-3xl font-bold">Choose Date</h2>
-      <p className="mt-2 text-ink-muted">
-        {draft.direction === 'ct_to_ec'
-          ? 'Only Fridays are available for Cape Town → Eastern Cape.'
-          : 'Only Sundays are available for Eastern Cape → Cape Town.'}
-      </p>
+      <h2 className="font-display text-2xl sm:text-3xl font-bold">{t('date.title')}</h2>
+      <p className="mt-2 text-ink-muted">{t('date.subtitle')}</p>
 
       <div className="mt-8 flex flex-col lg:flex-row gap-8 items-start">
         <div className="rounded-2xl border border-border bg-white p-4 shadow-soft w-full max-w-md rsa-calendar">
@@ -90,15 +88,15 @@ export function StepDate() {
                 {loading ? (
                   <div className="flex items-center gap-2 text-sm text-ink-muted">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Checking seats…
+                    {t('date.loading')}
                   </div>
                 ) : fullyBooked ? (
                   <Badge variant="danger" className="text-sm px-3 py-1">
-                    Fully Booked
+                    {t('date.full')}
                   </Badge>
                 ) : availability ? (
                   <Badge variant="success" className="text-sm px-3 py-1">
-                    {availability.remaining} of {MAX_CAPACITY} seats available
+                    {availability.remaining} {t('date.seatsLeft')}
                   </Badge>
                 ) : null}
               </div>
@@ -112,17 +110,17 @@ export function StepDate() {
         </div>
       </div>
 
-      <div className="mt-8 flex justify-between">
+      <div className="mt-8 flex justify-between gap-3 sticky bottom-3 z-10 sm:static bg-white/90 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none rounded-2xl sm:rounded-none p-2 sm:p-0 border sm:border-0 border-border shadow-soft sm:shadow-none">
         <Button variant="ghost" onClick={() => setStep(1)}>
           <ArrowLeft className="h-4 w-4" />
-          Back
+          {t('book.back')}
         </Button>
         <Button
           size="lg"
           disabled={!draft.tripDate || fullyBooked || loading}
           onClick={() => setStep(3)}
         >
-          Continue
+          {t('book.continue')}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>

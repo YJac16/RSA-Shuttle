@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Download, Loader2, Printer } from 'lucide-react'
+import { ArrowLeft, CheckSquare, Download, Loader2, MessageCircle, Printer } from 'lucide-react'
 import { toast } from 'sonner'
 import { getTripManifest, updatePassenger } from '@/lib/api'
 import { Button } from '@/components/ui/button'
@@ -73,7 +73,9 @@ export function AdminManifestPage() {
       emergency_contact: p.emergency_contact_name,
       emergency_phone: p.emergency_contact_phone,
       pickup: p.pickup,
+      pickup_address: p.pickup_address,
       dropoff: p.dropoff,
+      dropoff_address: p.dropoff_address,
       booking_reference: p.booking_reference,
       status: p.booking_status,
     })))
@@ -107,10 +109,27 @@ export function AdminManifestPage() {
             {formatTripDate(trip.trip_date)} · {directionLabel(trip.direction)}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={exportCsv}>
             <Download className="h-4 w-4" />
             CSV
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              const lines = [
+                `RSA Shuttle manifest — ${trip.trip_date} ${directionLabel(trip.direction)}`,
+                ...passengers.map(
+                  (p) =>
+                    `#${p.seat_number} ${p.name} ${p.surname} | ${p.phone} | Pickup: ${p.pickup}${p.pickup_address ? ` (${p.pickup_address})` : ''} → ${p.dropoff}${p.dropoff_address ? ` (${p.dropoff_address})` : ''}${p.no_show ? ' | NO-SHOW' : ''}`,
+                ),
+              ]
+              const text = encodeURIComponent(lines.join('\n'))
+              window.open(`https://wa.me/?text=${text}`, '_blank')
+            }}
+          >
+            <MessageCircle className="h-4 w-4" />
+            WhatsApp share
           </Button>
           <Button variant="outline" onClick={() => window.print()}>
             <Printer className="h-4 w-4" />
@@ -118,6 +137,29 @@ export function AdminManifestPage() {
           </Button>
         </div>
       </div>
+
+      <Card className="print:hidden">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base flex items-center gap-2">
+            <CheckSquare className="h-4 w-4" />
+            Departure checklist
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm text-ink-muted space-y-1.5">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="rounded" /> Vehicle inspection / fuel
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="rounded" /> Manifest printed / on phone
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="rounded" /> Confirmed passengers contacted
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="rounded" /> Stops sequenced west→east / east→west
+          </label>
+        </CardContent>
+      </Card>
 
       <div className="hidden print:block mb-4">
         <h1 className="text-xl font-bold">RSA Shuttle — Passenger Manifest</h1>
@@ -154,12 +196,16 @@ export function AdminManifestPage() {
                   <th className="pb-3 pr-2 font-medium">Emergency</th>
                   <th className="pb-3 pr-2 font-medium">Pickup</th>
                   <th className="pb-3 pr-2 font-medium">Drop-off</th>
-                  <th className="pb-3 font-medium">Status</th>
+                  <th className="pb-3 pr-2 font-medium">Status</th>
+                  <th className="pb-3 font-medium print:hidden">No-show</th>
                 </tr>
               </thead>
               <tbody>
                 {passengers.map((p) => (
-                  <tr key={p.id} className="border-b border-border/70 last:border-0 align-top">
+                  <tr
+                    key={p.id}
+                    className={`border-b border-border/70 last:border-0 align-top ${p.no_show ? 'opacity-50' : ''}`}
+                  >
                     <td className="py-3 pr-2">
                       {editingSeat === p.id ? (
                         <Input
@@ -197,9 +243,19 @@ export function AdminManifestPage() {
                       <div>{p.emergency_contact_name}</div>
                       <div className="text-xs text-ink-muted">{p.emergency_contact_phone}</div>
                     </td>
-                    <td className="py-3 pr-2 max-w-[140px]">{p.pickup}</td>
-                    <td className="py-3 pr-2 max-w-[140px]">{p.dropoff}</td>
-                    <td className="py-3">
+                    <td className="py-3 pr-2 max-w-[160px]">
+                      <div>{p.pickup}</div>
+                      {p.pickup_address && (
+                        <div className="text-xs text-ink-muted mt-0.5">{p.pickup_address}</div>
+                      )}
+                    </td>
+                    <td className="py-3 pr-2 max-w-[160px]">
+                      <div>{p.dropoff}</div>
+                      {p.dropoff_address && (
+                        <div className="text-xs text-ink-muted mt-0.5">{p.dropoff_address}</div>
+                      )}
+                    </td>
+                    <td className="py-3 pr-2">
                       <Badge
                         variant={
                           p.booking_status === 'confirmed'
@@ -211,6 +267,21 @@ export function AdminManifestPage() {
                       >
                         {p.booking_status}
                       </Badge>
+                    </td>
+                    <td className="py-3 print:hidden">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(p.no_show)}
+                        aria-label={`No-show ${p.name}`}
+                        onChange={async (e) => {
+                          try {
+                            await updatePassenger(p.id, { no_show: e.target.checked })
+                            load()
+                          } catch (err) {
+                            toast.error(err instanceof Error ? err.message : 'Update failed')
+                          }
+                        }}
+                      />
                     </td>
                   </tr>
                 ))}
