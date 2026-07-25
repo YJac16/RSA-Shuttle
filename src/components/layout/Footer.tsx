@@ -1,46 +1,51 @@
 import { Link } from 'react-router-dom'
 import { Mail, MessageCircle, Phone } from 'lucide-react'
-import { BUSINESS_NAME, CONTACT, TAGLINE } from '@/lib/constants'
+import { BrandLogo } from '@/components/BrandLogo'
+import { useLanguage } from '@/context/LanguageContext'
+import { CONTACT, TAGLINE } from '@/lib/constants'
 
 export function Footer() {
   const year = new Date().getFullYear()
+  const { t } = useLanguage()
 
   return (
-    <footer className="border-t border-border bg-ink text-white">
+    <footer className="border-t border-border bg-ink text-white pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14">
         <div className="grid gap-10 md:grid-cols-3">
           <div>
-            <div className="flex items-center gap-2.5 mb-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 font-display font-bold text-sm">
-                RSA
-              </span>
-              <span className="font-display text-lg font-bold">{BUSINESS_NAME}</span>
+            <div className="mb-4">
+              <BrandLogo invert />
             </div>
             <p className="text-sm text-white/70 leading-relaxed max-w-xs">{TAGLINE}</p>
           </div>
 
           <div>
-            <h4 className="font-display font-semibold mb-4 text-gold-300">Quick Links</h4>
+            <h4 className="font-display font-semibold mb-4 text-gold-300">{t('footer.quick')}</h4>
             <ul className="space-y-2 text-sm text-white/75">
               <li>
                 <Link to="/book" className="hover:text-white transition-colors">
-                  Book a Seat
+                  {t('nav.bookSeat')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/lookup" className="hover:text-white transition-colors">
+                  {t('footer.find')}
                 </Link>
               </li>
               <li>
                 <a href="/#schedule" className="hover:text-white transition-colors">
-                  Schedule
+                  {t('nav.schedule')}
                 </a>
               </li>
               <li>
                 <a href="/#pricing" className="hover:text-white transition-colors">
-                  Pricing
+                  {t('nav.pricing')}
                 </a>
               </li>
               <li>
-                <a href="/#faq" className="hover:text-white transition-colors">
-                  FAQ
-                </a>
+                <Link to="/terms" className="hover:text-white transition-colors">
+                  {t('footer.terms')}
+                </Link>
               </li>
               <li>
                 <Link to="/admin" className="hover:text-white transition-colors">
@@ -51,7 +56,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-display font-semibold mb-4 text-gold-300">Contact</h4>
+            <h4 className="font-display font-semibold mb-4 text-gold-300">{t('footer.contact')}</h4>
             <ul className="space-y-3 text-sm text-white/75">
               <li>
                 <a
@@ -70,7 +75,7 @@ export function Footer() {
                   className="flex items-center gap-2.5 hover:text-white transition-colors"
                 >
                   <MessageCircle className="h-4 w-4 text-gold-400" />
-                  WhatsApp
+                  {t('footer.whatsapp')}
                 </a>
               </li>
               <li>
@@ -88,9 +93,9 @@ export function Footer() {
 
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-3 text-xs text-white/50">
           <p>
-            © {year} {BUSINESS_NAME}. All rights reserved.
+            © {year} RSA Shuttle. {t('footer.rights')}
           </p>
-          <p>Toyota Coaster · 22 seats · Cape Town ⇄ Eastern Cape</p>
+          <p>{t('footer.taglineVehicle')}</p>
         </div>
       </div>
     </footer>

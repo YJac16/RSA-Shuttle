@@ -1,13 +1,39 @@
+/**
+ * Brand & business config — fill final name, logo, contacts, and bank details here
+ * before going live. Secrets (Supabase) belong in `.env` / Vercel env vars.
+ */
+export const BUSINESS_NAME = 'RSA Shuttle'
+export const BUSINESS_SHORT = 'RSA'
+export const TAGLINE = 'Connecting Cape Town & the Eastern Cape. Comfort. Safety. Reliability.'
+
+/** Set to `/logo.png` (or a CDN URL) once you upload a logo to /public */
+export const LOGO_URL = '' as string
+
 export const PRICE_PER_PERSON = 1000
 export const MAX_CAPACITY = 22
-export const BUSINESS_NAME = 'RSA Shuttle'
-export const TAGLINE = 'Connecting Cape Town & the Eastern Cape. Comfort. Safety. Reliability.'
+export const VEHICLE_NAME = 'Toyota Coaster'
+export const BOOKING_REF_PREFIX = 'RSA'
 
 export const CONTACT = {
   phone: '+27 82 000 0000',
   whatsapp: '+27820000000',
   email: 'bookings@rsashuttle.co.za',
 } as const
+
+/** EFT details — replace before taking real payments. Yoco comes in Phase 3. */
+export const BANK = {
+  bankName: 'Your Bank Name',
+  accountName: 'RSA Shuttle',
+  accountNumber: '0000000000',
+  branchCode: '000000',
+  referenceHint: 'Use your booking number as payment reference',
+} as const
+
+export const PAYMENT = {
+  /** `eft` now; switch UX copy when Yoco is wired */
+  mode: 'eft' as 'eft' | 'yoco',
+  yocoReady: false,
+}
 
 export const SCHEDULE = {
   friday: {
@@ -16,7 +42,7 @@ export const SCHEDULE = {
     departureCity: 'Cape Town',
     arrivalCity: 'Eastern Cape',
     departureTime: '06:00',
-    arrivalNote: 'Approximate — depends on traffic & stops',
+    arrivalNote: 'Approximate — depends on traffic & home drop-offs',
   },
   sunday: {
     direction: 'ec_to_ct' as const,
@@ -24,42 +50,79 @@ export const SCHEDULE = {
     departureCity: 'Eastern Cape',
     arrivalCity: 'Cape Town',
     departureTime: '06:00',
-    arrivalNote: 'Approximate — depends on traffic & stops',
+    arrivalNote: 'Approximate — depends on traffic & home drop-offs',
   },
 } as const
 
+/** Corridor towns / hubs — we drop off and pick up close to homes along the route */
+export const CORRIDOR_STOPS = {
+  ct_to_ec: {
+    pickup: [
+      'Cape Town CBD — Civic Centre',
+      'Bellville Station',
+      'Khayelitsha Mall',
+      'Mitchells Plain Town Centre',
+      'Somerset West — Checkers',
+      'Grabouw / Elgin',
+      'Swellendam',
+      'Mossel Bay',
+      'George',
+      'Knysna',
+      'Plettenberg Bay',
+      'Near my home (address below)',
+    ],
+    dropoff: [
+      'Gqeberha (Port Elizabeth)',
+      'Kariega (Uitenhage)',
+      'Makhanda (Grahamstown)',
+      'King William\'s Town',
+      'East London — Orient Theatre',
+      'Mdantsane',
+      'Butterworth',
+      'Mthatha — Shell Ultra City',
+      'Queenstown — Pick n Pay',
+      'Near my home (address below)',
+    ],
+  },
+  ec_to_ct: {
+    pickup: [
+      'Mthatha — Shell Ultra City',
+      'Butterworth',
+      'East London — Orient Theatre',
+      'Mdantsane',
+      'King William\'s Town',
+      'Queenstown — Pick n Pay',
+      'Makhanda (Grahamstown)',
+      'Gqeberha (Port Elizabeth)',
+      'Kariega (Uitenhage)',
+      'Near my home (address below)',
+    ],
+    dropoff: [
+      'Plettenberg Bay',
+      'Knysna',
+      'George',
+      'Mossel Bay',
+      'Swellendam',
+      'Grabouw / Elgin',
+      'Somerset West — Checkers',
+      'Khayelitsha Mall',
+      'Mitchells Plain Town Centre',
+      'Bellville Station',
+      'Cape Town CBD — Civic Centre',
+      'Near my home (address below)',
+    ],
+  },
+} as const
+
+/** @deprecated use CORRIDOR_STOPS — kept for any leftover imports */
 export const PICKUP_POINTS = {
-  ct_to_ec: [
-    'Cape Town CBD — Civic Centre',
-    'Bellville Station',
-    'Khayelitsha Mall',
-    'Somerset West — Checkers',
-    'Custom (specify in notes)',
-  ],
-  ec_to_ct: [
-    'East London — Orient Theatre',
-    'Mthatha — Shell Ultra City',
-    'Queenstown — Pick n Pay',
-    'King William\'s Town',
-    'Custom (specify in notes)',
-  ],
+  ct_to_ec: CORRIDOR_STOPS.ct_to_ec.pickup,
+  ec_to_ct: CORRIDOR_STOPS.ec_to_ct.pickup,
 } as const
 
 export const DROPOFF_POINTS = {
-  ct_to_ec: [
-    'East London — Orient Theatre',
-    'Mthatha — Shell Ultra City',
-    'Queenstown — Pick n Pay',
-    'King William\'s Town',
-    'Custom (specify in notes)',
-  ],
-  ec_to_ct: [
-    'Cape Town CBD — Civic Centre',
-    'Bellville Station',
-    'Khayelitsha Mall',
-    'Somerset West — Checkers',
-    'Custom (specify in notes)',
-  ],
+  ct_to_ec: CORRIDOR_STOPS.ct_to_ec.dropoff,
+  ec_to_ct: CORRIDOR_STOPS.ec_to_ct.dropoff,
 } as const
 
 export const FAQ_ITEMS = [
@@ -68,16 +131,24 @@ export const FAQ_ITEMS = [
     a: 'R1000 per passenger. This includes your seat and one standard bag.',
   },
   {
+    q: 'Do you drop off close to homes?',
+    a: 'Yes. We travel the Cape Town–Eastern Cape corridor and arrange drop-offs and pickups as close to home as safely practical along the route. Select your area and enter your suburb / street details when booking.',
+  },
+  {
     q: 'How much luggage can I bring?',
     a: 'One standard bag is included with your fare. Extra luggage is currently unavailable — please travel light or contact us for special arrangements.',
   },
   {
+    q: 'How do I pay?',
+    a: 'Pay by EFT using your booking number as reference, then WhatsApp proof of payment. Card payments via Yoco will be added soon.',
+  },
+  {
     q: 'Can I cancel my booking?',
-    a: 'Cancellation terms are set by our admin team. Contact bookings@rsashuttle.co.za or WhatsApp us for assistance with cancellations and refunds.',
+    a: 'Contact us on WhatsApp or email with your booking number. Cancellation and refund terms are confirmed by our team.',
   },
   {
     q: 'Can children travel?',
-    a: 'Yes — children require their own seat at the full fare. Infants and child seating policies can be confirmed with our team when booking.',
+    a: 'Yes — children require their own seat at the full fare. Confirm infant and child seating with us when booking.',
   },
   {
     q: 'What vehicle do you use?',
@@ -88,3 +159,12 @@ export const FAQ_ITEMS = [
     a: 'Fridays leave Cape Town at 06:00 for the Eastern Cape. Sundays leave the Eastern Cape at 06:00 for Cape Town.',
   },
 ] as const
+
+export const SUPPORTED_LOCALES = ['en', 'xh', 'af'] as const
+export type AppLocale = (typeof SUPPORTED_LOCALES)[number]
+
+export const LOCALE_LABELS: Record<AppLocale, string> = {
+  en: 'English',
+  xh: 'isiXhosa',
+  af: 'Afrikaans',
+}

@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '@/lib/supabase'
-import { PRICE_PER_PERSON, MAX_CAPACITY } from '@/lib/constants'
+import { BOOKING_REF_PREFIX, PRICE_PER_PERSON, MAX_CAPACITY } from '@/lib/constants'
 import { calcTotal } from '@/lib/booking'
+import { readJson, writeJson } from '@/lib/storage'
 import type {
   Booking,
   BookingDraft,
@@ -11,18 +12,38 @@ import type {
   Trip,
 } from '@/types'
 
-/** In-memory demo store when Supabase env vars are not set */
-const demo = {
-  trips: [] as Trip[],
-  bookings: [] as Booking[],
-  passengers: [] as Passenger[],
-  seq: 1,
+interface DemoStore {
+  trips: Trip[]
+  bookings: Booking[]
+  passengers: Passenger[]
+  seq: number
+}
+
+const DEMO_STORE_KEY = 'demo_store'
+
+function loadDemo(): DemoStore {
+  const saved = readJson<DemoStore>(DEMO_STORE_KEY)
+  if (saved?.trips && saved?.bookings && saved?.passengers) {
+    return {
+      trips: saved.trips,
+      bookings: saved.bookings,
+      passengers: saved.passengers,
+      seq: saved.seq || 1,
+    }
+  }
+  return { trips: [], bookings: [], passengers: [], seq: 1 }
+}
+
+const demo = loadDemo()
+
+function persistDemo() {
+  writeJson(DEMO_STORE_KEY, demo)
 }
 
 function genReference(date: string): string {
   const compact = date.replace(/-/g, '')
   const n = String(demo.seq++).padStart(3, '0')
-  return `RSA-${compact}-${n}`
+  return `${BOOKING_REF_PREFIX}-${compact}-${n}`
 }
 
 function ensureDemoTrip(tripDate: string, direction: Direction): Trip {
@@ -38,6 +59,7 @@ function ensureDemoTrip(tripDate: string, direction: Direction): Trip {
       created_at: new Date().toISOString(),
     }
     demo.trips.push(trip)
+    persistDemo()
   }
   return trip
 }
@@ -116,7 +138,17 @@ export async function createBooking(draft: BookingDraft): Promise<Booking> {
     const passengers: Passenger[] = draft.passengers.map((p, i) => ({
       id: crypto.randomUUID(),
       booking_id: bookingId,
-      ...p,
+      name: p.name,
+      surname: p.surname,
+      phone: p.phone,
+      email: p.email,
+      id_number: p.id_number,
+      emergency_contact_name: p.emergency_contact_name,
+      emergency_contact_phone: p.emergency_contact_phone,
+      pickup: p.pickup,
+      dropoff: p.dropoff,
+      pickup_address: p.pickup_address,
+      dropoff_address: p.dropoff_address,
       notes: p.notes || null,
       seat_number: startSeat + i,
       created_at: new Date().toISOString(),
@@ -127,6 +159,7 @@ export async function createBooking(draft: BookingDraft): Promise<Booking> {
 
     demo.bookings.unshift(booking)
     demo.passengers.push(...passengers)
+    persistDemo()
     return { ...booking, passengers }
   }
 
@@ -151,6 +184,8 @@ export async function createBooking(draft: BookingDraft): Promise<Booking> {
       emergency_contact_phone: p.emergency_contact_phone,
       pickup: p.pickup,
       dropoff: p.dropoff,
+      pickup_address: p.pickup_address,
+      dropoff_address: p.dropoff_address,
       notes: p.notes || null,
     })),
   })
@@ -160,8 +195,13 @@ export async function createBooking(draft: BookingDraft): Promise<Booking> {
 }
 
 export async function getBookingByReference(ref: string): Promise<Booking | null> {
+  const normalized = ref.trim().toUpperCase()
+  if (!normalized) return null
+
   if (!isSupabaseConfigured) {
-    const booking = demo.bookings.find((b) => b.booking_reference === ref)
+    const booking = demo.bookings.find(
+      (b) => b.booking_reference.toUpperCase() === normalized,
+    )
     if (!booking) return null
     const passengers = demo.passengers.filter((p) => p.booking_id === booking.id)
     return { ...booking, passengers }
@@ -170,7 +210,7 @@ export async function getBookingByReference(ref: string): Promise<Booking | null
   const { data, error } = await supabase
     .from('bookings')
     .select('*, passengers(*)')
-    .eq('booking_reference', ref)
+    .eq('booking_reference', normalized)
     .maybeSingle()
 
   if (error) throw error
@@ -307,6 +347,7 @@ export async function updateBookingStatus(
     const prev = booking.status
     booking.status = status
     booking.updated_at = new Date().toISOString()
+    if (status === 'confirmed') booking.payment_status = 'paid'
     if (status === 'cancelled' && prev !== 'cancelled' && booking.trip_id) {
       const trip = demo.trips.find((t) => t.id === booking.trip_id)
       if (trip) {
@@ -316,6 +357,7 @@ export async function updateBookingStatus(
         }
       }
     }
+    persistDemo()
     return
   }
 
@@ -334,6 +376,7 @@ export async function updatePassenger(
     const p = demo.passengers.find((x) => x.id === passengerId)
     if (!p) throw new Error('Passenger not found')
     Object.assign(p, patch)
+    persistDemo()
     return
   }
 

@@ -1,47 +1,61 @@
+import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { toast } from 'sonner'
 import { BookingProvider, useBooking } from '@/context/BookingContext'
+import { useLanguage } from '@/context/LanguageContext'
 import { StepDirection } from '@/components/booking/StepDirection'
 import { StepDate } from '@/components/booking/StepDate'
 import { StepPassengers } from '@/components/booking/StepPassengers'
 import { StepDetails } from '@/components/booking/StepDetails'
 import { StepSummary } from '@/components/booking/StepSummary'
 import { StepCheckout } from '@/components/booking/StepCheckout'
+import { Button } from '@/components/ui/button'
 import { cn, formatCurrency } from '@/lib/utils'
 import { PRICE_PER_PERSON } from '@/lib/constants'
 
-const STEPS = [
-  'Direction',
-  'Date',
-  'Passengers',
-  'Details',
-  'Summary',
-  'Checkout',
-]
+const STEP_KEYS = [
+  'book.step.direction',
+  'book.step.date',
+  'book.step.passengers',
+  'book.step.details',
+  'book.step.summary',
+  'book.step.checkout',
+] as const
 
 function BookingWizard() {
-  const { step, draft, total } = useBooking()
+  const { step, draft, total, restored, dismissRestored, reset } = useBooking()
+  const { t } = useLanguage()
+
+  useEffect(() => {
+    if (!restored) return
+    toast.message(t('book.restored'), {
+      action: {
+        label: t('book.clearDraft'),
+        onClick: () => reset(),
+      },
+    })
+    dismissRestored()
+  }, [restored, dismissRestored, reset, t])
 
   return (
-    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 sm:py-14">
-      <div className="mb-10">
+    <div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-14 pb-28 sm:pb-14">
+      <div className="mb-8 sm:mb-10">
         <p className="text-sm font-semibold uppercase tracking-widest text-gold-600">
-          Book your seat
+          {t('book.eyebrow')}
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold mt-1">
-          RSA Shuttle Booking
-        </h1>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold mt-1">{t('book.title')}</h1>
         <p className="mt-2 text-ink-muted">
-          {formatCurrency(PRICE_PER_PERSON)} per person · Toyota Coaster · 22 seats
+          {formatCurrency(PRICE_PER_PERSON)} {t('book.meta')}
         </p>
       </div>
 
-      <ol className="mb-10 flex gap-1.5 overflow-x-auto pb-1">
-        {STEPS.map((label, i) => {
+      <ol className="mb-8 sm:mb-10 flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+        {STEP_KEYS.map((key, i) => {
           const n = i + 1
           const active = step === n
           const done = step > n
           return (
-            <li key={label} className="flex-1 min-w-[72px]">
+            <li key={key} className="flex-1 min-w-[72px]">
               <div
                 className={cn(
                   'h-1.5 rounded-full transition-colors',
@@ -54,7 +68,7 @@ function BookingWizard() {
                   active ? 'text-brand-800' : 'text-ink-muted',
                 )}
               >
-                {label}
+                {t(key)}
               </p>
             </li>
           )
@@ -62,7 +76,7 @@ function BookingWizard() {
       </ol>
 
       {(draft.direction || draft.tripDate) && step < 6 && (
-        <div className="mb-6 flex flex-wrap gap-3 text-xs sm:text-sm text-ink-muted">
+        <div className="mb-6 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-ink-muted">
           {draft.direction && (
             <span className="rounded-full bg-brand-50 text-brand-800 px-3 py-1 font-medium">
               {draft.direction === 'ct_to_ec' ? 'CT → EC' : 'EC → CT'}
@@ -78,10 +92,21 @@ function BookingWizard() {
               {draft.passengerCount} pax · {formatCurrency(total)}
             </span>
           )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="ml-auto text-xs h-8"
+            onClick={() => {
+              if (confirm(t('book.clearDraft') + '?')) reset()
+            }}
+          >
+            {t('book.clearDraft')}
+          </Button>
         </div>
       )}
 
-      <div className="rounded-3xl border border-border bg-white p-6 sm:p-8 shadow-soft">
+      <div className="rounded-3xl border border-border bg-white p-5 sm:p-8 shadow-soft">
         <AnimatePresence mode="wait">
           <motion.div
             key={step}

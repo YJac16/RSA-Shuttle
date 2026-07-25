@@ -48,6 +48,8 @@ export interface Passenger {
   emergency_contact_phone: string
   pickup: string
   dropoff: string
+  pickup_address: string
+  dropoff_address: string
   notes: string | null
   seat_number: number
   created_at: string
@@ -63,6 +65,8 @@ export interface PassengerFormData {
   emergency_contact_phone: string
   pickup: string
   dropoff: string
+  pickup_address: string
+  dropoff_address: string
   notes: string
 }
 
