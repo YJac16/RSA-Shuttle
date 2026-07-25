@@ -73,7 +73,9 @@ export function AdminManifestPage() {
       emergency_contact: p.emergency_contact_name,
       emergency_phone: p.emergency_contact_phone,
       pickup: p.pickup,
+      pickup_address: p.pickup_address,
       dropoff: p.dropoff,
+      dropoff_address: p.dropoff_address,
       booking_reference: p.booking_reference,
       status: p.booking_status,
     })))
@@ -197,8 +199,18 @@ export function AdminManifestPage() {
                       <div>{p.emergency_contact_name}</div>
                       <div className="text-xs text-ink-muted">{p.emergency_contact_phone}</div>
                     </td>
-                    <td className="py-3 pr-2 max-w-[140px]">{p.pickup}</td>
-                    <td className="py-3 pr-2 max-w-[140px]">{p.dropoff}</td>
+                    <td className="py-3 pr-2 max-w-[160px]">
+                      <div>{p.pickup}</div>
+                      {p.pickup_address && (
+                        <div className="text-xs text-ink-muted mt-0.5">{p.pickup_address}</div>
+                      )}
+                    </td>
+                    <td className="py-3 pr-2 max-w-[160px]">
+                      <div>{p.dropoff}</div>
+                      {p.dropoff_address && (
+                        <div className="text-xs text-ink-muted mt-0.5">{p.dropoff_address}</div>
+                      )}
+                    </td>
                     <td className="py-3">
                       <Badge
                         variant={

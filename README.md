@@ -1,18 +1,23 @@
 # RSA Shuttle
 
-Premium booking platform for a single **Toyota Coaster (22-seater)** shuttle between **Cape Town** and the **Eastern Cape**.
+Premium booking platform for a single **Toyota Coaster (22-seater)** shuttle between **Cape Town** and the **Eastern Cape**, with corridor pickups and near-home drop-offs.
 
-**Stack:** React · Vite · TypeScript · Tailwind CSS · Shadcn-style UI · Supabase · Vercel
+**Stack:** React · Vite · TypeScript · Tailwind CSS · Supabase · Vercel
 
-## Features
+See **[ROADMAP.md](ROADMAP.md)** for the phased path to fully live customers.
 
-- Mobile-first public site with hero, schedule, pricing (R1000/person), FAQ
-- 6-step booking flow (direction → date → passengers → details → summary → checkout)
-- Friday CT→EC / Sunday EC→CT only; capacity lock at 22 seats
+## Features (Phase 1)
+
+- Mobile-first public site (hero, schedule, pricing R1000/person, FAQ)
+- English / isiXhosa / Afrikaans language switcher
+- 6-step booking flow with **progress saved on refresh**
+- Corridor towns + **near-home address** fields both directions
+- Friday CT→EC / Sunday EC→CT; capacity lock at 22 seats
 - Booking references: `RSA-YYYYMMDD-001`
-- Admin dashboard: stats, bookings, trips, passenger manifests, CSV export, print
-- Demo mode works without Supabase (in-memory store)
-- Production mode with Supabase Auth, RLS, and secure RPCs against overbooking
+- EFT + WhatsApp proof-of-payment flow (Yoco reserved for later)
+- Find booking by reference · Terms page
+- Admin dashboard: stats, bookings, trips, manifests, CSV, print
+- Demo mode works without Supabase (persisted locally)
 
 ## Quick start
 
@@ -29,25 +34,32 @@ Open http://localhost:5173
 - Email: `admin@rsashuttle.co.za`
 - Password: `admin123`
 
-## Supabase setup
+## Fill in before go-live
 
-1. Create a project at [supabase.com](https://supabase.com)
-2. Run `supabase/schema.sql` in the SQL Editor
-3. Optionally run `supabase/emails.sql` for the email queue
-4. Copy `.env.example` → `.env` and fill:
+Edit [`src/lib/constants.ts`](src/lib/constants.ts):
+
+- Business name, logo (`LOGO_URL`), phone, WhatsApp, email
+- Bank details for EFT
+
+Environment (`.env` and Vercel):
 
 ```env
 VITE_SUPABASE_URL=https://xxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-5. Create an Auth user, then promote to admin:
+## Supabase setup
+
+1. Create a project at [supabase.com](https://supabase.com)
+2. Run `supabase/schema.sql` in the SQL Editor
+3. Optionally run `supabase/emails.sql` for the email queue
+4. Create an Auth user, then promote to admin:
 
 ```sql
 update public.profiles set is_admin = true where email = 'you@example.com';
 ```
 
-6. (Optional) Deploy the edge function:
+5. (Optional) Deploy the edge function:
 
 ```bash
 supabase functions deploy send-booking-email
@@ -67,7 +79,9 @@ supabase secrets set RESEND_API_KEY=... FROM_EMAIL=... ADMIN_EMAIL=...
 |------|-------------|
 | `/` | Homepage |
 | `/book` | Booking wizard |
-| `/confirmation/:reference` | Confirmation |
+| `/confirmation/:reference` | Confirmation + EFT instructions |
+| `/lookup` | Find booking by reference |
+| `/terms` | Booking terms |
 | `/admin` | Dashboard (auth) |
 | `/admin/bookings` | Manage bookings |
 | `/admin/trips` | Trip management |
@@ -75,8 +89,6 @@ supabase secrets set RESEND_API_KEY=... FROM_EMAIL=... ADMIN_EMAIL=...
 
 ## Payment
 
-Checkout includes a **payment placeholder** for future PayFast, Yoco, or Ozow integration. Bookings are created as `pending` until payment is confirmed.
+**Now:** EFT with booking reference + WhatsApp proof. Bookings stay `pending` until admin confirms.
 
-## Brand
-
-Warm earth tones with green, gold, black & white accents — South African premium travel feel.
+**Later (Phase 3):** Yoco card checkout.

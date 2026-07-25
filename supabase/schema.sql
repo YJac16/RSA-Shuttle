@@ -75,10 +75,16 @@ create table if not exists public.passengers (
   emergency_contact_phone text not null,
   pickup text not null,
   dropoff text not null,
+  pickup_address text not null default '',
+  dropoff_address text not null default '',
   notes text,
   seat_number int not null check (seat_number between 1 and 22),
   created_at timestamptz not null default now()
 );
+
+-- Safe upgrades when re-running on an existing project
+alter table public.passengers add column if not exists pickup_address text not null default '';
+alter table public.passengers add column if not exists dropoff_address text not null default '';
 
 create index if not exists idx_bookings_trip_date on public.bookings(trip_date);
 create index if not exists idx_bookings_status on public.bookings(status);
@@ -209,12 +215,15 @@ begin
     insert into public.passengers (
       booking_id, name, surname, phone, email, id_number,
       emergency_contact_name, emergency_contact_phone,
-      pickup, dropoff, notes, seat_number
+      pickup, dropoff, pickup_address, dropoff_address, notes, seat_number
     ) values (
       booking_id,
       p->>'name', p->>'surname', p->>'phone', p->>'email', p->>'id_number',
       p->>'emergency_contact_name', p->>'emergency_contact_phone',
-      p->>'pickup', p->>'dropoff', p->>'notes',
+      p->>'pickup', p->>'dropoff',
+      coalesce(p->>'pickup_address', ''),
+      coalesce(p->>'dropoff_address', ''),
+      p->>'notes',
       start_seat + i
     );
   end loop;
