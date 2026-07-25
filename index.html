@@ -3,23 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#285738" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="RSA Shuttle — Safe, comfortable Toyota Coaster travel between Cape Town and the Eastern Cape every Friday and Sunday. Book your seat from R1000."
+      content="RSA Shuttle — Safe Toyota Coaster travel between Cape Town and the Eastern Cape every Friday and Sunday. Near-home corridor drop-offs. Book from R1000."
     />
     <meta
       name="keywords"
-      content="RSA Shuttle, Cape Town, Eastern Cape, shuttle booking, Toyota Coaster, long distance transport South Africa"
+      content="RSA Shuttle, Cape Town to Mthatha shuttle, Eastern Cape transport, Toyota Coaster booking, near home drop off"
     />
     <meta property="og:title" content="RSA Shuttle | Cape Town ⇄ Eastern Cape" />
     <meta
       property="og:description"
-      content="Connecting Cape Town & the Eastern Cape. Comfort. Safety. Reliability. R1000 per person."
+      content="Connecting Cape Town & the Eastern Cape. Comfort. Safety. Reliability. Near-home drop-offs. R1000 per person."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image" content="/og-image.svg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/og-image.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -27,6 +31,27 @@
       rel="stylesheet"
     />
     <title>RSA Shuttle | Cape Town ⇄ Eastern Cape</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BusTrip",
+        "name": "RSA Shuttle Cape Town to Eastern Cape",
+        "provider": {
+          "@type": "LocalBusiness",
+          "name": "RSA Shuttle",
+          "url": "https://rsashuttle.co.za",
+          "telephone": "+27820000000",
+          "areaServed": ["Cape Town", "Eastern Cape", "South Africa"]
+        },
+        "departureBusStop": { "@type": "BusStop", "name": "Cape Town" },
+        "arrivalBusStop": { "@type": "BusStop", "name": "Eastern Cape" },
+        "offers": {
+          "@type": "Offer",
+          "price": "1000",
+          "priceCurrency": "ZAR"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

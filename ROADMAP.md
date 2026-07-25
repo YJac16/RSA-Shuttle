@@ -3,50 +3,71 @@
 Premium Cape Town ⇄ Eastern Cape shuttle (1× 22-seater Toyota Coaster).  
 Mobile-first booking product aimed at taking real customers.
 
-## Phase 1 — Product foundation (this PR)
+## Phase 1 — Product foundation
 
-Make the public product **finished and usable** without waiting on final brand assets or secrets.
-
-- Booking wizard progress survives refresh (same step + form data)
-- English / isiXhosa / Afrikaans language selection
-- Corridor stops + near-home address fields (drop-offs close to homes)
-- EFT / WhatsApp payment instructions (Yoco reserved for later)
-- Find booking by reference; terms page
-- Brand, logo, bank, contact, and env placeholders ready to fill at the end
-- Demo mode persists bookings so the full flow works before Supabase
+- Booking wizard progress survives refresh
+- English / isiXhosa / Afrikaans
+- Corridor stops + near-home addresses
+- EFT + WhatsApp payment instructions
+- Find booking; terms page
+- Brand / bank / env placeholders
 
 ## Phase 2 — Connect & go live (ops)
 
-- Create Supabase project → run `supabase/schema.sql` (+ emails)
-- Create Vercel project → set `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
-- Promote admin user; replace placeholder contact + bank details
-- Deploy email edge function (Resend) for booking confirmations
-- Smoke-test Friday/Sunday capacity locking with a real booking
+1. Create Supabase project → run `supabase/schema.sql`, then `supabase/emails.sql`, then **`supabase/elevate.sql`**
+2. Vercel → set `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`
+3. Promote admin; fill [`src/lib/constants.ts`](src/lib/constants.ts) (name, logo, contact, bank)
+4. Deploy edge functions:
+   - `process-email-queue` (+ Resend secrets)
+   - Optional: schedule `enqueue_trip_reminders` daily + drain queue
+5. Smoke-test hold expiry, mark-paid, secure lookup
 
-## Phase 3 — Payments & trust
+## Elevation complete in codebase (this branch)
 
-- Integrate **Yoco** checkout (replace EFT as primary)
-- Auto-confirm seats on successful payment webhook
-- Clear cancellation / refund policy copy
-- WhatsApp deep-link with booking reference prefilled
+### P0 — Trust & seat integrity
+- 3-hour unpaid seat hold + expiry (demo + SQL)
+- Admin mark-paid + POP note/URL + pending filter + WhatsApp
+- Email queue templates + `process-email-queue` + day-before reminders
+- Secure lookup (reference + phone last-4); open RLS reads removed
+- Brand hero SVG + logo slot + testimonials
 
-## Phase 4 — Compete & scale ops
+### P1 — Competitive booking
+- Yoco-ready checkout UI + `yoco-webhook` stub (EFT primary until keys)
+- Return-trip booking in summary/checkout
+- Waiting list when full
+- SA phone + ID soft validation
+- `/route` near-home corridor story
 
-- Driver/day-of-trip tools (manifest WhatsApp share, departure checklist)
-- Seat hold timer while paying
-- SMS / WhatsApp reminders day-before
-- SEO, PWA install, offline-friendly confirmation cache
-- Optional return-trip discount / multi-passenger promo codes
+### P2 — Trust & conversion
+- Testimonials, SEO (JSON-LD, sitemap, og-image), PWA (manifest + SW)
+- FAQ translated EN/XH/AF
+- Larger tap targets / focus-friendly booking actions
 
-## Fill-in checklist (you, at the end)
+### P3 — Ops excellence
+- Driver manifest: stop order, WhatsApp share, checklist, no-show
+- T-24h reminder enqueue helper
+- Customer cancel/change requests (Wed 18:00 cutoff)
+- Light analytics (`trackEvent` + optional Supabase table)
+
+### Engineering
+- Vitest unit tests (`npm test`)
+- Manual chunks + lazy admin/routes for smaller initial JS
+- Staging tip: use a separate Supabase project for previews
+
+## Phase 3 — Yoco live
+
+1. Set `PAYMENT.yocoReady = true` in constants when keys ready
+2. Deploy `yoco-webhook` with `YOCO_WEBHOOK_SECRET`
+3. Create Yoco checkout session from StepCheckout (wire secret server-side)
+
+## Fill-in checklist
 
 Edit [`src/lib/constants.ts`](src/lib/constants.ts):
 
-- Business name, logo URL, phone, WhatsApp, email
-- Bank name, account name, account number, branch code
-- Optional custom domain on Vercel
+- Business name, `LOGO_URL`, `HERO_IMAGE` (e.g. `/hero.jpg` of your Coaster)
+- Phone, WhatsApp, email, bank details
 
-Environment (Vercel + local `.env`):
+Environment:
 
 ```env
 VITE_SUPABASE_URL=

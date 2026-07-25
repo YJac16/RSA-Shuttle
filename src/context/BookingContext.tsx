@@ -7,9 +7,20 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { calcTotal, initialDraft, syncPassengerForms, clampPassengers } from '@/lib/booking'
+import {
+  calcTotal,
+  initialDraft,
+  syncPassengerForms,
+  clampPassengers,
+} from '@/lib/booking'
 import { readJson, removeKey, writeJson } from '@/lib/storage'
-import type { BookingDraft, CustomerInfo, Direction, PassengerFormData } from '@/types'
+import type {
+  BookingDraft,
+  CustomerInfo,
+  Direction,
+  PassengerFormData,
+  PaymentMethod,
+} from '@/types'
 
 const DRAFT_KEY = 'booking_draft'
 const STEP_KEY = 'booking_step'
@@ -28,6 +39,9 @@ interface BookingContextValue {
   setPassengerCount: (n: number) => void
   updatePassenger: (index: number, data: Partial<PassengerFormData>) => void
   setCustomer: (data: Partial<CustomerInfo>) => void
+  setIncludeReturn: (v: boolean) => void
+  setReturnDate: (date: string | null) => void
+  setPaymentMethod: (m: PaymentMethod) => void
   total: number
   reset: () => void
   restored: boolean
@@ -41,17 +55,20 @@ function loadPersisted(): PersistedBooking | null {
   const step = readJson<number>(STEP_KEY)
   if (!draft || typeof step !== 'number') return null
   if (step < 1 || step > 6) return null
-  // Only restore if the user started something meaningful
   if (!draft.direction && !draft.tripDate && step <= 1) return null
+  const base = initialDraft()
   return {
     draft: {
-      ...initialDraft(),
+      ...base,
       ...draft,
+      includeReturn: Boolean(draft.includeReturn),
+      returnDate: draft.returnDate ?? null,
+      paymentMethod: draft.paymentMethod ?? 'eft',
       passengers: syncPassengerForms(
         clampPassengers(draft.passengerCount || 1),
         draft.passengers ?? [],
       ),
-      customer: { ...initialDraft().customer, ...draft.customer },
+      customer: { ...base.customer, ...draft.customer },
     },
     step,
   }
@@ -67,7 +84,6 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const hydrated = useRef(false)
 
   useEffect(() => {
-    // Skip first paint write if we just loaded — still ok to overwrite same data
     hydrated.current = true
   }, [])
 
@@ -83,7 +99,12 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       step,
       setStep,
       setDirection: (direction) =>
-        setDraft((d) => ({ ...d, direction, tripDate: null })),
+        setDraft((d) => ({
+          ...d,
+          direction,
+          tripDate: null,
+          returnDate: null,
+        })),
       setTripDate: (tripDate) => setDraft((d) => ({ ...d, tripDate })),
       setPassengerCount: (n) => {
         const passengerCount = clampPassengers(n)
@@ -100,7 +121,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         })),
       setCustomer: (data) =>
         setDraft((d) => ({ ...d, customer: { ...d.customer, ...data } })),
-      total: calcTotal(draft.passengerCount),
+      setIncludeReturn: (includeReturn) =>
+        setDraft((d) => ({
+          ...d,
+          includeReturn,
+          returnDate: includeReturn ? d.returnDate : null,
+        })),
+      setReturnDate: (returnDate) => setDraft((d) => ({ ...d, returnDate })),
+      setPaymentMethod: (paymentMethod) => setDraft((d) => ({ ...d, paymentMethod })),
+      total: calcTotal(draft.passengerCount, draft.includeReturn),
       reset: () => {
         setDraft(initialDraft())
         setStep(1)

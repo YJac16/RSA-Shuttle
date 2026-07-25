@@ -14,9 +14,18 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useLanguage } from '@/context/LanguageContext'
-import { FAQ_ITEMS, PRICE_PER_PERSON, SCHEDULE, TAGLINE, BUSINESS_NAME } from '@/lib/constants'
+import {
+  PRICE_PER_PERSON,
+  SCHEDULE,
+  TAGLINE,
+  BUSINESS_NAME,
+  HERO_IMAGE,
+  TESTIMONIALS,
+} from '@/lib/constants'
+import { faqForLocale } from '@/i18n/faq'
+import { trackEvent } from '@/lib/analytics'
 import { formatCurrency } from '@/lib/utils'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { TranslationKey } from '@/i18n/translations'
 
 const fadeUp = {
@@ -27,11 +36,16 @@ const fadeUp = {
 }
 
 export function HomePage() {
+  useEffect(() => {
+    trackEvent('home_view')
+  }, [])
+
   return (
     <>
       <Hero />
       <WhyUs />
       <HowItWorks />
+      <SocialProof />
       <PricingSection />
       <ScheduleSection />
       <FaqSection />
@@ -48,8 +62,7 @@ function Hero() {
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage:
-            'linear-gradient(180deg, rgb(12 18 16 / 0.35) 0%, rgb(12 18 16 / 0.55) 40%, rgb(12 18 16 / 0.92) 100%), url(https://images.unsplash.com/photo-1544620341-11cdd01f1bba?auto=format&fit=crop&w=2000&q=80)',
+          backgroundImage: `linear-gradient(180deg, rgb(12 18 16 / 0.4) 0%, rgb(12 18 16 / 0.55) 40%, rgb(12 18 16 / 0.92) 100%), url(${HERO_IMAGE})`,
         }}
       />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(212_140_40/0.18),transparent_50%)]" />
@@ -73,16 +86,26 @@ function Hero() {
           <p className="mt-3 text-sm text-white/55">{TAGLINE}</p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" variant="gold">
-              <Link to="/book">{t('hero.ctaBook')}</Link>
+            <Button asChild size="lg" variant="gold" className="min-h-12">
+              <Link to="/book" onClick={() => trackEvent('book_cta', { from: 'hero' })}>
+                {t('hero.ctaBook')}
+              </Link>
             </Button>
             <Button
               asChild
               size="lg"
               variant="secondary"
-              className="bg-white/10 text-white border-white/25 hover:bg-white/20 backdrop-blur-sm"
+              className="min-h-12 bg-white/10 text-white border-white/25 hover:bg-white/20 backdrop-blur-sm"
             >
               <a href="#schedule">{t('hero.ctaSchedule')}</a>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="ghost"
+              className="min-h-12 text-white/90 hover:text-white hover:bg-white/10"
+            >
+              <Link to="/route">Near-home route</Link>
             </Button>
           </div>
 
@@ -270,9 +293,40 @@ function ScheduleSection() {
   )
 }
 
+function SocialProof() {
+  return (
+    <section className="py-16 sm:py-20 border-y border-border bg-white">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <motion.div {...fadeUp} className="mb-10 max-w-xl">
+          <h2 className="text-3xl sm:text-4xl font-bold">Trusted on the corridor</h2>
+          <p className="mt-3 text-ink-muted">
+            Real travellers booking the Friday / Sunday Coaster — with permission to share.
+          </p>
+        </motion.div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {TESTIMONIALS.map((item, i) => (
+            <motion.blockquote
+              key={item.name}
+              {...fadeUp}
+              transition={{ delay: i * 0.06 }}
+              className="rounded-2xl border border-border bg-earth-50/60 p-6"
+            >
+              <p className="text-sm leading-relaxed text-ink">“{item.quote}”</p>
+              <footer className="mt-4 text-xs font-semibold text-brand-800">
+                {item.name} · {item.route}
+              </footer>
+            </motion.blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function FaqSection() {
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
   const [open, setOpen] = useState<number | null>(0)
+  const items = faqForLocale(locale)
 
   return (
     <section id="faq" className="py-20 sm:py-24 scroll-mt-20">
@@ -283,14 +337,14 @@ function FaqSection() {
         </motion.div>
 
         <div className="space-y-3">
-          {FAQ_ITEMS.map((item, i) => {
+          {items.map((item, i) => {
             const isOpen = open === i
             return (
               <motion.div key={item.q} {...fadeUp} transition={{ delay: i * 0.04 }}>
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : i)}
-                  className="w-full text-left rounded-2xl border border-border bg-white px-5 py-4 shadow-soft hover:shadow-elevated transition-shadow touch-manipulation"
+                  className="w-full text-left rounded-2xl border border-border bg-white px-5 py-4 shadow-soft hover:shadow-elevated transition-shadow touch-manipulation min-h-14"
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-center justify-between gap-4">

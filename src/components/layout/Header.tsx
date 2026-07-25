@@ -14,6 +14,7 @@ export function Header() {
 
   const links = [
     { to: '/', label: t('nav.home') },
+    { to: '/route', label: 'Route' },
     { to: '/#schedule', label: t('nav.schedule') },
     { to: '/#pricing', label: t('nav.pricing') },
     { to: '/#faq', label: t('nav.faq') },

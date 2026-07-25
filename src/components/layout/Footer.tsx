@@ -33,6 +33,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/route" className="hover:text-white transition-colors">
+                  Near-home route
+                </Link>
+              </li>
+              <li>
                 <a href="/#schedule" className="hover:text-white transition-colors">
                   {t('nav.schedule')}
                 </a>

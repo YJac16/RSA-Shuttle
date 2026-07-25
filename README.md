@@ -1,94 +1,46 @@
 # RSA Shuttle
 
-Premium booking platform for a single **Toyota Coaster (22-seater)** shuttle between **Cape Town** and the **Eastern Cape**, with corridor pickups and near-home drop-offs.
+Premium booking platform for a single **Toyota Coaster (22-seater)** between **Cape Town** and the **Eastern Cape**, with corridor pickups and near-home drop-offs.
 
-**Stack:** React · Vite · TypeScript · Tailwind CSS · Supabase · Vercel
+**Stack:** React · Vite · TypeScript · Tailwind · Supabase · Vercel
 
-See **[ROADMAP.md](ROADMAP.md)** for the phased path to fully live customers.
+See **[ROADMAP.md](ROADMAP.md)** for go-live phases.
 
-## Features (Phase 1)
+## Highlights
 
-- Mobile-first public site (hero, schedule, pricing R1000/person, FAQ)
-- English / isiXhosa / Afrikaans language switcher
-- 6-step booking flow with **progress saved on refresh**
-- Corridor towns + **near-home address** fields both directions
-- Friday CT→EC / Sunday EC→CT; capacity lock at 22 seats
-- Booking references: `RSA-YYYYMMDD-001`
-- EFT + WhatsApp proof-of-payment flow (Yoco reserved for later)
-- Find booking by reference · Terms page
-- Admin dashboard: stats, bookings, trips, manifests, CSV, print
-- Demo mode works without Supabase (persisted locally)
+- Mobile-first booking with **progress saved on refresh**
+- English / isiXhosa / Afrikaans (+ translated FAQ)
+- Near-home corridor stops + `/route` story page
+- **3-hour seat hold** on unpaid bookings; admin **Mark paid** + POP
+- Secure booking lookup (reference + phone last-4)
+- Return-trip booking · waiting list when full
+- EFT/WhatsApp now · **Yoco-ready** webhook stub for later
+- Driver manifest: stop order, WhatsApp share, no-show, checklist
+- PWA + SEO (sitemap, JSON-LD, og image)
+- Demo mode without Supabase (local persistence)
 
 ## Quick start
 
 ```bash
 npm install
 npm run dev
+npm test
+npm run build
 ```
 
-Open http://localhost:5173
+### Demo admin
 
-### Demo admin (no Supabase)
+- `/admin/login` · `admin@rsashuttle.co.za` / `admin123`
 
-- URL: `/admin/login`
-- Email: `admin@rsashuttle.co.za`
-- Password: `admin123`
+## Supabase
 
-## Fill in before go-live
+1. Run `supabase/schema.sql`
+2. Run `supabase/emails.sql`
+3. Run **`supabase/elevate.sql`** (holds, secure lookup, waitlist, mark-paid)
+4. Set env vars; promote admin in `profiles`
+5. Deploy `process-email-queue` (Resend secrets) and optionally `yoco-webhook`
 
-Edit [`src/lib/constants.ts`](src/lib/constants.ts):
+## Fill before real customers
 
-- Business name, logo (`LOGO_URL`), phone, WhatsApp, email
-- Bank details for EFT
-
-Environment (`.env` and Vercel):
-
-```env
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
-```
-
-## Supabase setup
-
-1. Create a project at [supabase.com](https://supabase.com)
-2. Run `supabase/schema.sql` in the SQL Editor
-3. Optionally run `supabase/emails.sql` for the email queue
-4. Create an Auth user, then promote to admin:
-
-```sql
-update public.profiles set is_admin = true where email = 'you@example.com';
-```
-
-5. (Optional) Deploy the edge function:
-
-```bash
-supabase functions deploy send-booking-email
-supabase secrets set RESEND_API_KEY=... FROM_EMAIL=... ADMIN_EMAIL=...
-```
-
-## Deploy on Vercel
-
-1. Push to GitHub
-2. Import the repo in Vercel
-3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
-4. Deploy — `vercel.json` handles SPA rewrites
-
-## Routes
-
-| Path | Description |
-|------|-------------|
-| `/` | Homepage |
-| `/book` | Booking wizard |
-| `/confirmation/:reference` | Confirmation + EFT instructions |
-| `/lookup` | Find booking by reference |
-| `/terms` | Booking terms |
-| `/admin` | Dashboard (auth) |
-| `/admin/bookings` | Manage bookings |
-| `/admin/trips` | Trip management |
-| `/admin/trips/:id` | Passenger manifest |
-
-## Payment
-
-**Now:** EFT with booking reference + WhatsApp proof. Bookings stay `pending` until admin confirms.
-
-**Later (Phase 3):** Yoco card checkout.
+[`src/lib/constants.ts`](src/lib/constants.ts) — name, logo, hero photo, phone, WhatsApp, email, bank.  
+Vercel env — `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.

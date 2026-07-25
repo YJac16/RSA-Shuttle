@@ -12,6 +12,7 @@ import { StepCheckout } from '@/components/booking/StepCheckout'
 import { Button } from '@/components/ui/button'
 import { cn, formatCurrency } from '@/lib/utils'
 import { PRICE_PER_PERSON } from '@/lib/constants'
+import { trackEvent } from '@/lib/analytics'
 
 const STEP_KEYS = [
   'book.step.direction',
@@ -25,6 +26,10 @@ const STEP_KEYS = [
 function BookingWizard() {
   const { step, draft, total, restored, dismissRestored, reset } = useBooking()
   const { t } = useLanguage()
+
+  useEffect(() => {
+    trackEvent('book_started', { step })
+  }, [])
 
   useEffect(() => {
     if (!restored) return

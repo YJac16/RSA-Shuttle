@@ -1,5 +1,5 @@
 import { useLanguage } from '@/context/LanguageContext'
-import { BUSINESS_NAME, PRICE_PER_PERSON, VEHICLE_NAME } from '@/lib/constants'
+import { BUSINESS_NAME, PAYMENT, PRICE_PER_PERSON, VEHICLE_NAME } from '@/lib/constants'
 import { formatCurrency } from '@/lib/utils'
 
 export function TermsPage() {

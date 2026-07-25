@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { CORRIDOR_STOPS } from '@/lib/constants'
+import { isValidIdOrPassport, isValidSaMobile } from '@/lib/validation'
 import type { Direction } from '@/types'
 
 function isValidEmail(v: string) {
@@ -32,11 +33,11 @@ export function StepDetails() {
     (p) =>
       p.name.trim() &&
       p.surname.trim() &&
-      p.phone.trim() &&
+      isValidSaMobile(p.phone) &&
       isValidEmail(p.email) &&
-      p.id_number.trim() &&
+      isValidIdOrPassport(p.id_number) &&
       p.emergency_contact_name.trim() &&
-      p.emergency_contact_phone.trim() &&
+      isValidSaMobile(p.emergency_contact_phone) &&
       p.pickup &&
       p.dropoff &&
       p.pickup_address.trim() &&

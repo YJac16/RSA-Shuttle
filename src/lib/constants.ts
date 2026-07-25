@@ -30,10 +30,46 @@ export const BANK = {
 } as const
 
 export const PAYMENT = {
-  /** `eft` now; switch UX copy when Yoco is wired */
+  /** Primary checkout mode. Set yocoReady true when keys/webhook are live. */
   mode: 'eft' as 'eft' | 'yoco',
   yocoReady: false,
+  /** Pending unpaid seat hold window */
+  holdHours: 3,
 }
+
+/** Return-leg convenience (same passenger set). 0 = no discount. */
+export const RETURN_DISCOUNT_PER_PERSON = 0
+
+/** Hero — replace with your Coaster photo in /public/hero.jpg */
+export const HERO_IMAGE = '/hero.svg'
+
+export const TESTIMONIALS = [
+  {
+    quote:
+      'Booked Cape Town to Mthatha and they dropped us close to home. Clear communication on WhatsApp.',
+    name: 'Thandi M.',
+    route: 'CT → EC',
+  },
+  {
+    quote:
+      'The Coaster was clean and on time. Easy to reserve seats for the whole family online.',
+    name: 'Johan V.',
+    route: 'EC → CT',
+  },
+  {
+    quote:
+      'isiXhosa on the site helped my parents book without calling. Highly recommend.',
+    name: 'Lindiwe N.',
+    route: 'CT → EC',
+  },
+] as const
+
+/** Change/cancel requests close Wednesday 18:00 SAST before travel weekend */
+export const CHANGE_CUTOFF = {
+  /** 0=Sun … 3=Wed */
+  weekday: 3,
+  hourSast: 18,
+} as const
 
 export const SCHEDULE = {
   friday: {

@@ -73,6 +73,12 @@ function buildEmail(template: string, payload: Record<string, unknown>) {
         subject: `Booking cancelled — ${ref}`,
         html: `<p>Hi ${name},</p><p>Your booking <strong>${ref}</strong> has been cancelled. Contact us if you need help.</p><p>— RSA Shuttle</p>`,
       }
+    case 'trip_reminder':
+      return {
+        to: String(payload.email),
+        subject: `Reminder: RSA Shuttle tomorrow — ${ref}`,
+        html: `<p>Hi ${name},</p><p>Reminder: your trip is tomorrow (<strong>${payload.trip_date}</strong>). Booking <strong>${ref}</strong>.</p><p>One standard bag. Pickup details on WhatsApp.</p><p>— RSA Shuttle</p>`,
+      }
     default:
       return {
         to: ADMIN_EMAIL,

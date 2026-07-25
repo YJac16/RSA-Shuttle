@@ -1,14 +1,56 @@
+import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useBooking } from '@/context/BookingContext'
 import { useLanguage } from '@/context/LanguageContext'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
 import { Card, CardContent } from '@/components/ui/card'
-import { directionLabel, formatCurrency, formatTripDate } from '@/lib/utils'
+import { getTripAvailability } from '@/lib/api'
+import { oppositeDirection } from '@/lib/booking'
+import { directionLabel, formatCurrency, formatTripDate, isValidTravelDate, toDateString } from '@/lib/utils'
 import { PRICE_PER_PERSON } from '@/lib/constants'
+import { addDays, parseISO } from 'date-fns'
 
 export function StepSummary() {
-  const { draft, total, setStep } = useBooking()
+  const {
+    draft,
+    total,
+    setStep,
+    setIncludeReturn,
+    setReturnDate,
+  } = useBooking()
   const { t } = useLanguage()
+  const [returnRemaining, setReturnRemaining] = useState<number | null>(null)
+
+  const returnDir = draft.direction ? oppositeDirection(draft.direction) : null
+
+  useEffect(() => {
+    if (!draft.includeReturn || !draft.returnDate || !returnDir) {
+      setReturnRemaining(null)
+      return
+    }
+    getTripAvailability(draft.returnDate, returnDir)
+      .then((a) => setReturnRemaining(a.remaining))
+      .catch(() => setReturnRemaining(null))
+  }, [draft.includeReturn, draft.returnDate, returnDir])
+
+  function suggestReturnDate() {
+    if (!draft.tripDate || !draft.direction || !returnDir) return
+    let candidate = addDays(parseISO(draft.tripDate), 1)
+    let guard = 0
+    while (!isValidTravelDate(candidate, returnDir) && guard < 21) {
+      candidate = addDays(candidate, 1)
+      guard++
+    }
+    setReturnDate(toDateString(candidate))
+  }
+
+  const returnOk =
+    !draft.includeReturn ||
+    (Boolean(draft.returnDate) &&
+      returnRemaining !== null &&
+      returnRemaining >= draft.passengerCount)
 
   return (
     <div>
@@ -26,6 +68,52 @@ export function StepSummary() {
             value={draft.tripDate ? formatTripDate(draft.tripDate) : '—'}
           />
           <Row label={t('summary.passengers')} value={`${draft.passengerCount}`} />
+
+          <div className="rounded-xl border border-border bg-earth-50/80 p-4 space-y-3">
+            <div className="flex items-start gap-3">
+              <Checkbox
+                id="return"
+                checked={draft.includeReturn}
+                onCheckedChange={(c) => {
+                  const on = c === true
+                  setIncludeReturn(on)
+                  if (on && !draft.returnDate) suggestReturnDate()
+                }}
+              />
+              <div>
+                <Label htmlFor="return" className="font-semibold cursor-pointer">
+                  Book return trip too
+                </Label>
+                <p className="text-xs text-ink-muted mt-1">
+                  Reserve the opposite weekend leg (Friday ⇄ Sunday) for the same passengers.
+                </p>
+              </div>
+            </div>
+            {draft.includeReturn && (
+              <div className="pl-8 space-y-2">
+                <Label htmlFor="return-date">Return date</Label>
+                <input
+                  id="return-date"
+                  type="date"
+                  className="flex h-11 w-full max-w-xs rounded-xl border border-border bg-white px-3.5 text-sm"
+                  value={draft.returnDate ?? ''}
+                  onChange={(e) => setReturnDate(e.target.value || null)}
+                />
+                {draft.returnDate && returnDir && (
+                  <p className="text-xs text-ink-muted">
+                    {directionLabel(returnDir)}
+                    {returnRemaining !== null
+                      ? ` · ${returnRemaining} seats left`
+                      : ''}
+                  </p>
+                )}
+                {draft.includeReturn && returnRemaining !== null && returnRemaining < draft.passengerCount && (
+                  <p className="text-xs text-red-600">Not enough seats on the return date.</p>
+                )}
+              </div>
+            )}
+          </div>
+
           <div className="border-t border-border pt-4">
             <p className="text-sm text-ink-muted mb-2">{t('summary.names')}</p>
             <ul className="space-y-3">
@@ -52,9 +140,12 @@ export function StepSummary() {
               <span className="font-semibold">{formatCurrency(PRICE_PER_PERSON)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-ink-muted">{t('summary.price')}</span>
+              <span className="text-ink-muted">
+                {draft.includeReturn ? 'Outbound + return' : t('summary.price')}
+              </span>
               <span className="font-semibold">
                 {formatCurrency(PRICE_PER_PERSON)} × {draft.passengerCount}
+                {draft.includeReturn ? ' × 2' : ''}
               </span>
             </div>
             <div className="flex justify-between items-baseline pt-2">
@@ -72,7 +163,7 @@ export function StepSummary() {
           <ArrowLeft className="h-4 w-4" />
           {t('book.back')}
         </Button>
-        <Button size="lg" onClick={() => setStep(6)}>
+        <Button size="lg" disabled={!returnOk} onClick={() => setStep(6)}>
           {t('summary.proceed')}
           <ArrowRight className="h-4 w-4" />
         </Button>
