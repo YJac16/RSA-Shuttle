@@ -26,9 +26,9 @@ export function TermsPage() {
           <h2 className="font-display text-xl font-semibold text-ink">2. Fare & payment</h2>
           <p className="mt-2">
             The fare is {formatCurrency(PRICE_PER_PERSON)} per passenger seat and includes one
-            standard bag. Bookings are held as <strong>pending</strong> until payment is confirmed
-            (EFT with booking reference, or card once Yoco is enabled). Unpaid bookings may be
-            released to free seats for other customers.
+            standard bag. Bookings are held as <strong>pending</strong> for{' '}
+            {PAYMENT.holdHours} hours until payment is confirmed (EFT with booking reference, or
+            card once Yoco is enabled). Unpaid bookings expire and seats are released.
           </p>
         </section>
         <section>
@@ -49,9 +49,9 @@ export function TermsPage() {
         <section>
           <h2 className="font-display text-xl font-semibold text-ink">5. Cancellations</h2>
           <p className="mt-2">
-            Contact us with your booking number for cancellations or changes. Refund eligibility
-            depends on notice period and whether the seat can be resold; our team will confirm in
-            writing (WhatsApp or email).
+            Use Find booking (reference + phone last-4) to request a cancel or change before
+            Wednesday 18:00 of your travel week. Refund eligibility depends on notice and whether
+            the seat can be resold; we confirm in writing (WhatsApp or email).
           </p>
         </section>
         <section>
