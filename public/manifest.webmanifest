@@ -1,0 +1,24 @@
+{
+  "name": "RSA Shuttle",
+  "short_name": "RSA Shuttle",
+  "description": "Book Toyota Coaster seats between Cape Town and the Eastern Cape.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f1",
+  "theme_color": "#21452e",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

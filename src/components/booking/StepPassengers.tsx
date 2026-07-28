@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button'
 import { getTripAvailability } from '@/lib/api'
 import { formatCurrency } from '@/lib/utils'
 import { PRICE_PER_PERSON, MAX_CAPACITY } from '@/lib/constants'
+import { useTranslation } from '@/i18n'
 
 export function StepPassengers() {
   const { draft, setPassengerCount, setStep, total } = useBooking()
+  const { t, locale } = useTranslation()
   const [remaining, setRemaining] = useState(MAX_CAPACITY)
   const [loading, setLoading] = useState(true)
 
@@ -29,22 +31,26 @@ export function StepPassengers() {
 
   return (
     <div>
-      <h2 className="font-display text-2xl sm:text-3xl font-bold">Passengers</h2>
+      <h2 className="font-display text-2xl sm:text-3xl font-bold">
+        {t('booking.passengersTitle')}
+      </h2>
       <p className="mt-2 text-ink-muted">
-        How many seats do you need? Maximum {MAX_CAPACITY} per trip.
+        {t('booking.passengersSubtitle', { max: MAX_CAPACITY })}
       </p>
 
       {loading ? (
         <div className="mt-10 flex items-center gap-2 text-ink-muted">
           <Loader2 className="h-5 w-5 animate-spin" />
-          Loading availability…
+          {t('booking.loadingAvailability')}
         </div>
       ) : fullyBooked ? (
         <div className="mt-10 rounded-2xl bg-red-50 border border-red-200 px-6 py-8 text-center">
-          <p className="font-display text-2xl font-bold text-red-700">Fully Booked</p>
-          <p className="mt-2 text-sm text-red-600">Please choose another date.</p>
-          <Button className="mt-6" variant="outline" onClick={() => setStep(2)}>
-            Change Date
+          <p className="font-display text-2xl font-bold text-red-700">
+            {t('booking.fullyBooked')}
+          </p>
+          <p className="mt-2 text-sm text-red-600">{t('booking.chooseAnotherDate')}</p>
+          <Button className="mt-6 min-h-11" variant="outline" onClick={() => setStep(2)}>
+            {t('booking.changeDate')}
           </Button>
         </div>
       ) : (
@@ -67,7 +73,9 @@ export function StepPassengers() {
                   {draft.passengerCount}
                 </p>
                 <p className="text-sm text-ink-muted mt-1">
-                  {draft.passengerCount === 1 ? 'Passenger' : 'Passengers'}
+                  {draft.passengerCount === 1
+                    ? t('booking.passenger')
+                    : t('booking.passengers')}
                 </p>
               </div>
               <Button
@@ -84,27 +92,27 @@ export function StepPassengers() {
             </div>
 
             <p className="mt-4 text-sm text-ink-muted">
-              {remaining} seats remaining on this trip
+              {t('booking.seatsRemaining', { count: remaining })}
             </p>
 
             <div className="mt-10 w-full max-w-sm rounded-2xl border border-border bg-white p-6 shadow-soft text-center">
-              <p className="text-sm text-ink-muted">Total</p>
+              <p className="text-sm text-ink-muted">{t('common.total')}</p>
               <p className="font-display text-4xl font-bold text-brand-800 mt-1">
-                {formatCurrency(total)}
+                {formatCurrency(total, locale)}
               </p>
               <p className="mt-2 text-sm text-ink-muted">
-                {formatCurrency(PRICE_PER_PERSON)} × {draft.passengerCount}
+                {formatCurrency(PRICE_PER_PERSON, locale)} × {draft.passengerCount}
               </p>
             </div>
           </div>
 
-          <div className="mt-8 flex justify-between">
-            <Button variant="ghost" onClick={() => setStep(2)}>
+          <div className="mt-8 flex justify-between gap-3">
+            <Button variant="ghost" className="min-h-11" onClick={() => setStep(2)}>
               <ArrowLeft className="h-4 w-4" />
-              Back
+              {t('common.back')}
             </Button>
-            <Button size="lg" onClick={() => setStep(4)}>
-              Continue
+            <Button size="lg" className="min-h-12" onClick={() => setStep(4)}>
+              {t('common.continue')}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </div>

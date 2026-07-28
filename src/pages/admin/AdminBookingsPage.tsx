@@ -18,10 +18,13 @@ import {
   downloadCsv,
   formatCurrency,
   formatShortDate,
+  statusLabel,
 } from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import type { Booking, BookingStatus, Direction } from '@/types'
 
 export function AdminBookingsPage() {
+  const { t, locale } = useTranslation()
   const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -40,7 +43,7 @@ export function AdminBookingsPage() {
       })
       setBookings(data)
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Failed to load')
+      toast.error(e instanceof Error ? e.message : t('admin.loadFailed'))
     } finally {
       setLoading(false)
     }
@@ -53,10 +56,10 @@ export function AdminBookingsPage() {
   async function changeStatus(id: string, next: BookingStatus) {
     try {
       await updateBookingStatus(id, next)
-      toast.success(`Status updated to ${next}`)
+      toast.success(t('admin.statusUpdated', { status: statusLabel(next, t) }))
       load()
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Update failed')
+      toast.error(e instanceof Error ? e.message : t('admin.updateFailed'))
     }
   }
 
@@ -93,16 +96,26 @@ export function AdminBookingsPage() {
     downloadCsv(`rsa-bookings-${new Date().toISOString().slice(0, 10)}.csv`, rows)
   }
 
+  const countLabel =
+    bookings.length === 1
+      ? t('admin.bookingCount', { count: bookings.length })
+      : t('admin.bookingCountPlural', { count: bookings.length })
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold">Bookings</h1>
-          <p className="text-ink-muted mt-1 text-sm">Search, filter, and manage bookings</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold">{t('admin.bookings')}</h1>
+          <p className="text-ink-muted mt-1 text-sm">{t('admin.bookingsSubtitle')}</p>
         </div>
-        <Button variant="secondary" onClick={exportCsv} disabled={bookings.length === 0}>
+        <Button
+          variant="secondary"
+          className="min-h-11"
+          onClick={exportCsv}
+          disabled={bookings.length === 0}
+        >
           <Download className="h-4 w-4" />
-          Export CSV
+          {t('admin.exportCsv')}
         </Button>
       </div>
 
@@ -111,40 +124,45 @@ export function AdminBookingsPage() {
           <div className="relative lg:col-span-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
             <Input
-              className="pl-9"
-              placeholder="Search name or reference…"
+              className="pl-9 min-h-11"
+              placeholder={t('admin.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && load()}
             />
           </div>
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <Input
+            type="date"
+            className="min-h-11"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
           <Select
             value={direction}
             onValueChange={(v) => setDirection(v as Direction | 'all')}
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Direction" />
+            <SelectTrigger className="min-h-11">
+              <SelectValue placeholder={t('confirm.direction')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All directions</SelectItem>
-              <SelectItem value="ct_to_ec">CT → EC</SelectItem>
-              <SelectItem value="ec_to_ct">EC → CT</SelectItem>
+              <SelectItem value="all">{t('admin.allDirections')}</SelectItem>
+              <SelectItem value="ct_to_ec">{t('direction.short.ct_to_ec')}</SelectItem>
+              <SelectItem value="ec_to_ct">{t('direction.short.ec_to_ct')}</SelectItem>
             </SelectContent>
           </Select>
           <Select
             value={status}
             onValueChange={(v) => setStatus(v as BookingStatus | 'all')}
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Status" />
+            <SelectTrigger className="min-h-11">
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All statuses</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="confirmed">Confirmed</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="all">{t('admin.allStatuses')}</SelectItem>
+              <SelectItem value="pending">{t('status.pending')}</SelectItem>
+              <SelectItem value="confirmed">{t('status.confirmed')}</SelectItem>
+              <SelectItem value="cancelled">{t('status.cancelled')}</SelectItem>
+              <SelectItem value="completed">{t('status.completed')}</SelectItem>
             </SelectContent>
           </Select>
         </CardContent>
@@ -153,51 +171,32 @@ export function AdminBookingsPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">
-            {loading ? 'Loading…' : `${bookings.length} booking${bookings.length === 1 ? '' : 's'}`}
+            {loading ? t('common.loading') : countLabel}
           </CardTitle>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent>
           {loading ? (
             <div className="flex items-center gap-2 text-ink-muted py-8 justify-center">
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : bookings.length === 0 ? (
-            <p className="text-sm text-ink-muted py-8 text-center">No bookings match filters.</p>
+            <p className="text-sm text-ink-muted py-8 text-center">{t('admin.noMatch')}</p>
           ) : (
-            <table className="w-full text-sm text-left min-w-[720px]">
-              <thead>
-                <tr className="border-b border-border text-ink-muted text-xs uppercase tracking-wide">
-                  <th className="pb-3 pr-3 font-medium">Reference</th>
-                  <th className="pb-3 pr-3 font-medium">Customer</th>
-                  <th className="pb-3 pr-3 font-medium">Trip</th>
-                  <th className="pb-3 pr-3 font-medium">Pax</th>
-                  <th className="pb-3 pr-3 font-medium">Total</th>
-                  <th className="pb-3 pr-3 font-medium">Status</th>
-                  <th className="pb-3 font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
+            <>
+              <div className="md:hidden space-y-3">
                 {bookings.map((b) => (
-                  <tr key={b.id} className="border-b border-border/70 last:border-0">
-                    <td className="py-3 pr-3 font-semibold whitespace-nowrap">
-                      {b.booking_reference}
-                    </td>
-                    <td className="py-3 pr-3">
-                      <div className="font-medium">
-                        {b.customer_name} {b.customer_surname}
+                  <div
+                    key={b.id}
+                    className="rounded-2xl border border-border p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold">{b.booking_reference}</p>
+                        <p className="text-sm text-ink-muted truncate">
+                          {b.customer_name} {b.customer_surname}
+                        </p>
+                        <p className="text-xs text-ink-muted">{b.customer_phone}</p>
                       </div>
-                      <div className="text-xs text-ink-muted">{b.customer_phone}</div>
-                    </td>
-                    <td className="py-3 pr-3 whitespace-nowrap">
-                      {formatShortDate(b.trip_date)}
-                      <br />
-                      <span className="text-xs text-ink-muted">
-                        {directionShort(b.direction)}
-                      </span>
-                    </td>
-                    <td className="py-3 pr-3">{b.passenger_count}</td>
-                    <td className="py-3 pr-3 font-medium">{formatCurrency(b.total_price)}</td>
-                    <td className="py-3 pr-3">
                       <Badge
                         variant={
                           b.status === 'confirmed'
@@ -209,29 +208,112 @@ export function AdminBookingsPage() {
                                 : 'warning'
                         }
                       >
-                        {b.status}
+                        {statusLabel(b.status, t)}
                       </Badge>
-                    </td>
-                    <td className="py-3">
-                      <Select
-                        value={b.status}
-                        onValueChange={(v) => changeStatus(b.id, v as BookingStatus)}
-                      >
-                        <SelectTrigger className="h-9 w-[130px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pending">Pending</SelectItem>
-                          <SelectItem value="confirmed">Confirmed</SelectItem>
-                          <SelectItem value="cancelled">Cancelled</SelectItem>
-                          <SelectItem value="completed">Completed</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </td>
-                  </tr>
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      <span>
+                        {formatShortDate(b.trip_date, locale)} ·{' '}
+                        {directionShort(b.direction, t)}
+                      </span>
+                      <span>
+                        {b.passenger_count} {t('admin.pax')}
+                      </span>
+                      <span className="font-semibold">
+                        {formatCurrency(b.total_price, locale)}
+                      </span>
+                    </div>
+                    <Select
+                      value={b.status}
+                      onValueChange={(v) => changeStatus(b.id, v as BookingStatus)}
+                    >
+                      <SelectTrigger className="h-11 w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">{t('status.pending')}</SelectItem>
+                        <SelectItem value="confirmed">{t('status.confirmed')}</SelectItem>
+                        <SelectItem value="cancelled">{t('status.cancelled')}</SelectItem>
+                        <SelectItem value="completed">{t('status.completed')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-sm text-left min-w-[720px]">
+                  <thead>
+                    <tr className="border-b border-border text-ink-muted text-xs uppercase tracking-wide">
+                      <th className="pb-3 pr-3 font-medium">{t('admin.reference')}</th>
+                      <th className="pb-3 pr-3 font-medium">{t('admin.customer')}</th>
+                      <th className="pb-3 pr-3 font-medium">{t('admin.trip')}</th>
+                      <th className="pb-3 pr-3 font-medium">{t('admin.pax')}</th>
+                      <th className="pb-3 pr-3 font-medium">{t('common.total')}</th>
+                      <th className="pb-3 pr-3 font-medium">{t('admin.status')}</th>
+                      <th className="pb-3 font-medium">{t('admin.actions')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bookings.map((b) => (
+                      <tr key={b.id} className="border-b border-border/70 last:border-0">
+                        <td className="py-3 pr-3 font-semibold whitespace-nowrap">
+                          {b.booking_reference}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <div className="font-medium">
+                            {b.customer_name} {b.customer_surname}
+                          </div>
+                          <div className="text-xs text-ink-muted">{b.customer_phone}</div>
+                        </td>
+                        <td className="py-3 pr-3 whitespace-nowrap">
+                          {formatShortDate(b.trip_date, locale)}
+                          <br />
+                          <span className="text-xs text-ink-muted">
+                            {directionShort(b.direction, t)}
+                          </span>
+                        </td>
+                        <td className="py-3 pr-3">{b.passenger_count}</td>
+                        <td className="py-3 pr-3 font-medium">
+                          {formatCurrency(b.total_price, locale)}
+                        </td>
+                        <td className="py-3 pr-3">
+                          <Badge
+                            variant={
+                              b.status === 'confirmed'
+                                ? 'success'
+                                : b.status === 'cancelled'
+                                  ? 'danger'
+                                  : b.status === 'completed'
+                                    ? 'muted'
+                                    : 'warning'
+                            }
+                          >
+                            {statusLabel(b.status, t)}
+                          </Badge>
+                        </td>
+                        <td className="py-3">
+                          <Select
+                            value={b.status}
+                            onValueChange={(v) => changeStatus(b.id, v as BookingStatus)}
+                          >
+                            <SelectTrigger className="h-9 w-[130px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">{t('status.pending')}</SelectItem>
+                              <SelectItem value="confirmed">{t('status.confirmed')}</SelectItem>
+                              <SelectItem value="cancelled">{t('status.cancelled')}</SelectItem>
+                              <SelectItem value="completed">{t('status.completed')}</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

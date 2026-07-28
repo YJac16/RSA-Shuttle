@@ -6,11 +6,19 @@ import { getBookingByReference } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { directionLabel, formatCurrency, formatTripDate } from '@/lib/utils'
+import {
+  directionLabel,
+  formatCurrency,
+  formatTripDate,
+  statusLabel,
+  translatePoint,
+} from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import type { Booking } from '@/types'
 
 export function ConfirmationPage() {
   const { reference } = useParams<{ reference: string }>()
+  const { t, locale } = useTranslation()
   const [booking, setBooking] = useState<Booking | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -20,18 +28,20 @@ export function ConfirmationPage() {
     setLoading(true)
     getBookingByReference(reference)
       .then((b) => {
-        if (!b) setError('Booking not found')
+        if (!b) setError(t('confirm.notFound'))
         else setBooking(b)
       })
-      .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load'))
+      .catch((e) =>
+        setError(e instanceof Error ? e.message : t('confirm.loadFailed')),
+      )
       .finally(() => setLoading(false))
-  }, [reference])
+  }, [reference, t])
 
   if (loading) {
     return (
       <div className="flex justify-center items-center py-32 text-ink-muted gap-2">
         <Loader2 className="h-5 w-5 animate-spin" />
-        Loading confirmation…
+        {t('confirm.loading')}
       </div>
     )
   }
@@ -39,10 +49,10 @@ export function ConfirmationPage() {
   if (error || !booking) {
     return (
       <div className="mx-auto max-w-lg px-4 py-24 text-center">
-        <p className="font-display text-2xl font-bold">Booking not found</p>
+        <p className="font-display text-2xl font-bold">{t('confirm.notFound')}</p>
         <p className="mt-2 text-ink-muted">{error}</p>
-        <Button asChild className="mt-8">
-          <Link to="/book">Make a booking</Link>
+        <Button asChild className="mt-8 min-h-12">
+          <Link to="/book">{t('confirm.makeBooking')}</Link>
         </Button>
       </div>
     )
@@ -61,55 +71,58 @@ export function ConfirmationPage() {
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
           <CheckCircle2 className="h-9 w-9" />
         </div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold">Booking Received</h1>
-        <p className="mt-3 text-ink-muted max-w-md mx-auto">
-          Thank you! Your seats have been reserved. A confirmation email will be sent once payment
-          is completed.
-        </p>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold">{t('confirm.title')}</h1>
+        <p className="mt-3 text-ink-muted max-w-md mx-auto">{t('confirm.thanks')}</p>
       </motion.div>
 
       <Card className="shadow-elevated">
         <CardContent className="p-6 sm:p-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-wider text-ink-muted">Booking number</p>
+              <p className="text-xs uppercase tracking-wider text-ink-muted">
+                {t('confirm.bookingNumber')}
+              </p>
               <p className="font-display text-2xl font-bold text-brand-800 mt-0.5">
                 {booking.booking_reference}
               </p>
             </div>
-            <Badge variant="warning">{booking.status}</Badge>
+            <Badge variant="warning">{statusLabel(booking.status, t)}</Badge>
           </div>
 
           <Divider />
-          <Row label="Passengers" value={String(booking.passenger_count)} />
-          <Row label="Date" value={formatTripDate(booking.trip_date)} />
-          <Row label="Direction" value={directionLabel(booking.direction)} />
+          <Row label={t('confirm.passengers')} value={String(booking.passenger_count)} />
+          <Row label={t('confirm.date')} value={formatTripDate(booking.trip_date, locale)} />
+          <Row
+            label={t('confirm.direction')}
+            value={directionLabel(booking.direction, t)}
+          />
           {primary && (
             <>
-              <Row label="Pickup" value={primary.pickup} />
-              <Row label="Drop-off" value={primary.dropoff} />
+              <Row label={t('confirm.pickup')} value={translatePoint(primary.pickup, t)} />
+              <Row label={t('confirm.dropoff')} value={translatePoint(primary.dropoff, t)} />
             </>
           )}
           <Divider />
-          <div className="flex justify-between items-baseline">
-            <span className="font-display font-semibold">Total</span>
+          <div className="flex justify-between items-baseline gap-3">
+            <span className="font-display font-semibold">{t('common.total')}</span>
             <span className="font-display text-3xl font-bold text-brand-800">
-              {formatCurrency(booking.total_price)}
+              {formatCurrency(booking.total_price, locale)}
             </span>
           </div>
           <p className="text-xs text-ink-muted">
-            Payment status: {booking.payment_status}. Online payment integration coming soon
-            (PayFast / Yoco / Ozow).
+            {t('confirm.paymentStatus', {
+              status: statusLabel(booking.payment_status, t),
+            })}
           </p>
         </CardContent>
       </Card>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Button asChild variant="secondary">
-          <Link to="/">Back home</Link>
+        <Button asChild variant="secondary" className="min-h-11">
+          <Link to="/">{t('confirm.backHome')}</Link>
         </Button>
-        <Button asChild>
-          <Link to="/book">Book another trip</Link>
+        <Button asChild className="min-h-11">
+          <Link to="/book">{t('confirm.bookAnother')}</Link>
         </Button>
       </div>
     </div>

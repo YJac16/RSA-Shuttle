@@ -5,20 +5,30 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { SCHEDULE, PRICE_PER_PERSON } from '@/lib/constants'
 import { formatCurrency, cn } from '@/lib/utils'
+import { useTranslation } from '@/i18n'
 import type { Direction } from '@/types'
 
 export function StepDirection() {
   const { draft, setDirection, setStep } = useBooking()
+  const { t, locale } = useTranslation()
 
   const options = [
-    { direction: 'ct_to_ec' as Direction, day: 'Friday', schedule: SCHEDULE.friday },
-    { direction: 'ec_to_ct' as Direction, day: 'Sunday', schedule: SCHEDULE.sunday },
+    {
+      direction: 'ct_to_ec' as Direction,
+      day: t('common.friday'),
+      schedule: SCHEDULE.friday,
+    },
+    {
+      direction: 'ec_to_ct' as Direction,
+      day: t('common.sunday'),
+      schedule: SCHEDULE.sunday,
+    },
   ]
 
   return (
     <div>
-      <h2 className="font-display text-2xl sm:text-3xl font-bold">Choose Direction</h2>
-      <p className="mt-2 text-ink-muted">Select your trip. Only Friday and Sunday services operate.</p>
+      <h2 className="font-display text-2xl sm:text-3xl font-bold">{t('booking.directionTitle')}</h2>
+      <p className="mt-2 text-ink-muted">{t('booking.directionSubtitle')}</p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {options.map((opt, i) => {
@@ -31,7 +41,7 @@ export function StepDirection() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.08 }}
               onClick={() => setDirection(opt.direction)}
-              className="text-left"
+              className="text-left min-h-[11rem]"
             >
               <Card
                 className={cn(
@@ -49,20 +59,26 @@ export function StepDirection() {
                     <MapPin className="h-5 w-5 text-brand-600 mt-0.5 shrink-0" />
                     <div>
                       <p className="font-display text-xl font-bold leading-snug">
-                        {opt.schedule.departureCity}
+                        {t(
+                          `city.${opt.schedule.departureCity === 'Cape Town' ? 'capeTown' : 'easternCape'}`,
+                        )}
                       </p>
                       <ArrowRight className="my-2 h-4 w-4 text-gold-500" />
                       <p className="font-display text-xl font-bold leading-snug">
-                        {opt.schedule.arrivalCity}
+                        {t(
+                          `city.${opt.schedule.arrivalCity === 'Cape Town' ? 'capeTown' : 'easternCape'}`,
+                        )}
                       </p>
                     </div>
                   </div>
                   <p className="mt-4 text-sm text-ink-muted">
-                    Departs {opt.schedule.departureTime}
+                    {t('booking.departsAt', { time: opt.schedule.departureTime })}
                   </p>
                   <p className="mt-2 font-display text-2xl font-bold text-brand-800">
-                    {formatCurrency(PRICE_PER_PERSON)}
-                    <span className="text-sm font-normal text-ink-muted ml-1">per person</span>
+                    {formatCurrency(PRICE_PER_PERSON, locale)}
+                    <span className="text-sm font-normal text-ink-muted ml-1">
+                      {t('common.perPerson')}
+                    </span>
                   </p>
                 </CardContent>
               </Card>
@@ -74,10 +90,11 @@ export function StepDirection() {
       <div className="mt-8 flex justify-end">
         <Button
           size="lg"
+          className="min-h-12"
           disabled={!draft.direction}
           onClick={() => setStep(2)}
         >
-          Continue
+          {t('common.continue')}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>

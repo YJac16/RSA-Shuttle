@@ -1,34 +1,62 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { format, parseISO, isFriday, isSunday, isBefore, startOfDay } from 'date-fns'
+import { af, enZA } from 'date-fns/locale'
 import type { Direction } from '@/types'
+import type { Locale } from '@/i18n/types'
+import { POINT_I18N_KEY } from '@/lib/constants'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatCurrency(amount: number): string {
-  return `R${amount.toLocaleString('en-ZA')}`
+export function formatCurrency(amount: number, locale: Locale = 'en'): string {
+  const tag = locale === 'af' ? 'af-ZA' : locale === 'xh' ? 'en-ZA' : 'en-ZA'
+  return `R${amount.toLocaleString(tag)}`
 }
 
-export function formatTripDate(date: string | Date): string {
+function dateFnsLocale(locale: Locale) {
+  if (locale === 'af') return af
+  return enZA
+}
+
+export function formatTripDate(date: string | Date, locale: Locale = 'en'): string {
   const d = typeof date === 'string' ? parseISO(date) : date
-  return format(d, 'EEEE, d MMMM yyyy')
+  return format(d, 'EEEE, d MMMM yyyy', { locale: dateFnsLocale(locale) })
 }
 
-export function formatShortDate(date: string | Date): string {
+export function formatShortDate(date: string | Date, locale: Locale = 'en'): string {
   const d = typeof date === 'string' ? parseISO(date) : date
-  return format(d, 'dd MMM yyyy')
+  return format(d, 'dd MMM yyyy', { locale: dateFnsLocale(locale) })
 }
 
-export function directionLabel(direction: Direction): string {
+export function directionLabel(
+  direction: Direction,
+  t?: (key: string) => string,
+): string {
+  if (t) return t(`direction.${direction}`)
   return direction === 'ct_to_ec'
     ? 'Cape Town → Eastern Cape'
     : 'Eastern Cape → Cape Town'
 }
 
-export function directionShort(direction: Direction): string {
+export function directionShort(
+  direction: Direction,
+  t?: (key: string) => string,
+): string {
+  if (t) return t(`direction.short.${direction}`)
   return direction === 'ct_to_ec' ? 'CT → EC' : 'EC → CT'
+}
+
+export function translatePoint(value: string, t: (key: string) => string): string {
+  const key = POINT_I18N_KEY[value]
+  return key ? t(key) : value
+}
+
+export function statusLabel(status: string, t: (key: string) => string): string {
+  const key = `status.${status}`
+  const translated = t(key)
+  return translated === key ? status : translated
 }
 
 export function isValidTravelDate(date: Date, direction: Direction): boolean {

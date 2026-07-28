@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import { format, parseISO, startOfDay, isBefore } from 'date-fns'
+import { af, enZA } from 'date-fns/locale'
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
 import { useBooking } from '@/context/BookingContext'
 import { Button } from '@/components/ui/button'
@@ -8,10 +9,12 @@ import { Badge } from '@/components/ui/badge'
 import { getTripAvailability } from '@/lib/api'
 import { isValidTravelDate, toDateString, formatCurrency } from '@/lib/utils'
 import { PRICE_PER_PERSON, MAX_CAPACITY } from '@/lib/constants'
+import { useTranslation } from '@/i18n'
 import 'react-day-picker/style.css'
 
 export function StepDate() {
   const { draft, setTripDate, setStep } = useBooking()
+  const { t, locale } = useTranslation()
   const [availability, setAvailability] = useState<{
     remaining: number
     booked: number
@@ -19,6 +22,7 @@ export function StepDate() {
   const [loading, setLoading] = useState(false)
 
   const selected = draft.tripDate ? parseISO(draft.tripDate) : undefined
+  const calendarLocale = locale === 'af' ? af : enZA
 
   useEffect(() => {
     if (!draft.tripDate || !draft.direction) {
@@ -46,17 +50,18 @@ export function StepDate() {
 
   return (
     <div>
-      <h2 className="font-display text-2xl sm:text-3xl font-bold">Choose Date</h2>
+      <h2 className="font-display text-2xl sm:text-3xl font-bold">{t('booking.dateTitle')}</h2>
       <p className="mt-2 text-ink-muted">
         {draft.direction === 'ct_to_ec'
-          ? 'Only Fridays are available for Cape Town → Eastern Cape.'
-          : 'Only Sundays are available for Eastern Cape → Cape Town.'}
+          ? t('booking.dateHintFriday')
+          : t('booking.dateHintSunday')}
       </p>
 
       <div className="mt-8 flex flex-col lg:flex-row gap-8 items-start">
         <div className="rounded-2xl border border-border bg-white p-4 shadow-soft w-full max-w-md rsa-calendar">
           <DayPicker
             mode="single"
+            locale={calendarLocale}
             selected={selected}
             onSelect={(date) => {
               if (!date || !draft.direction) return
@@ -78,51 +83,59 @@ export function StepDate() {
         <div className="flex-1 w-full space-y-4">
           {draft.tripDate ? (
             <div className="rounded-2xl border border-border bg-white p-6 shadow-soft">
-              <p className="text-sm text-ink-muted">Selected date</p>
+              <p className="text-sm text-ink-muted">{t('booking.selectedDate')}</p>
               <p className="font-display text-xl font-bold mt-1">
-                {format(parseISO(draft.tripDate), 'EEEE, d MMMM yyyy')}
+                {format(parseISO(draft.tripDate), 'EEEE, d MMMM yyyy', {
+                  locale: calendarLocale,
+                })}
               </p>
               <p className="mt-1 text-sm text-ink-muted">
-                {formatCurrency(PRICE_PER_PERSON)} per person
+                {formatCurrency(PRICE_PER_PERSON, locale)} {t('common.perPerson')}
               </p>
 
               <div className="mt-5">
                 {loading ? (
                   <div className="flex items-center gap-2 text-sm text-ink-muted">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Checking seats…
+                    {t('booking.checkingSeats')}
                   </div>
                 ) : fullyBooked ? (
                   <Badge variant="danger" className="text-sm px-3 py-1">
-                    Fully Booked
+                    {t('booking.fullyBooked')}
                   </Badge>
                 ) : availability ? (
                   <Badge variant="success" className="text-sm px-3 py-1">
-                    {availability.remaining} of {MAX_CAPACITY} seats available
+                    {t('booking.seatsAvailable', {
+                      remaining: availability.remaining,
+                      capacity: MAX_CAPACITY,
+                    })}
                   </Badge>
                 ) : null}
               </div>
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-border bg-earth-50/50 p-6 text-sm text-ink-muted">
-              Select an available {draft.direction === 'ct_to_ec' ? 'Friday' : 'Sunday'} on the
-              calendar.
+              {t('booking.selectDay', {
+                day:
+                  draft.direction === 'ct_to_ec' ? t('common.friday') : t('common.sunday'),
+              })}
             </div>
           )}
         </div>
       </div>
 
-      <div className="mt-8 flex justify-between">
-        <Button variant="ghost" onClick={() => setStep(1)}>
+      <div className="mt-8 flex justify-between gap-3">
+        <Button variant="ghost" className="min-h-11" onClick={() => setStep(1)}>
           <ArrowLeft className="h-4 w-4" />
-          Back
+          {t('common.back')}
         </Button>
         <Button
           size="lg"
+          className="min-h-12"
           disabled={!draft.tripDate || fullyBooked || loading}
           onClick={() => setStep(3)}
         >
-          Continue
+          {t('common.continue')}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
@@ -135,6 +148,8 @@ export function StepDate() {
         }
         .rsa-calendar .rdp-day_button {
           border-radius: 0.75rem;
+          min-width: 2.5rem;
+          min-height: 2.5rem;
         }
         .rsa-calendar .rdp-selected .rdp-day_button {
           background: #285738 !important;
