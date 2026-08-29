@@ -3,7 +3,7 @@ import { Menu, X, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
-import { BUSINESS_NAME, CONTACT } from '@/lib/constants'
+import { BUSINESS_NAME, CONTACT, hasPublicPhone, telHref } from '@/lib/constants'
 import { useTranslation } from '@/i18n'
 import { cn } from '@/lib/utils'
 
@@ -52,13 +52,15 @@ export function Header() {
 
         <div className="hidden md:flex items-center gap-3">
           <LanguageSwitcher />
-          <a
-            href={`tel:${CONTACT.phone}`}
-            className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-brand-700"
-          >
-            <Phone className="h-4 w-4" />
-            <span className="hidden lg:inline">{CONTACT.phone}</span>
-          </a>
+          {hasPublicPhone && (
+            <a
+              href={telHref(CONTACT.phone)}
+              className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-brand-700"
+            >
+              <Phone className="h-4 w-4" />
+              <span className="hidden lg:inline">{CONTACT.phone}</span>
+            </a>
+          )}
           <Button asChild size="sm">
             <Link to="/book">{t('nav.bookSeat')}</Link>
           </Button>

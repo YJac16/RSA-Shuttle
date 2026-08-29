@@ -86,7 +86,7 @@ export const af: Messages = {
   'faq.q2': 'Hoeveel bagasie mag ek bring?',
   'faq.a2': 'Een standaard sak is by jou tarief ingesluit. Ekstra bagasie is tans nie beskikbaar nie — reis lig of kontak ons.',
   'faq.q3': 'Kan ek my bespreking kanselleer?',
-  'faq.a3': 'Kansellasievoorwaardes word deur ons admin-span gestel. Kontak bookings@rsashuttle.co.za of WhatsApp ons.',
+  'faq.a3': 'Kansellasievoorwaardes word deur ons admin-span gestel. Kontak bookings@rsashuttle.co.za vir hulp met kansellasies en terugbetalings.',
   'faq.q4': 'Kan kinders reis?',
   'faq.a4': 'Ja — kinders benodig hul eie sitplek teen die volle tarief. Beleid vir babas kan by bespreking bevestig word.',
   'faq.q5': 'Watter voertuig gebruik julle?',

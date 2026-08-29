@@ -2,11 +2,22 @@ export const PRICE_PER_PERSON = 1000
 export const MAX_CAPACITY = 22
 export const BUSINESS_NAME = 'RSA Shuttle'
 
+/**
+ * Public contact details. Phone and WhatsApp stay empty until a real number
+ * is confirmed — do not publish placeholder digits.
+ */
 export const CONTACT = {
-  phone: '+27 82 000 0000',
-  whatsapp: '+27820000000',
+  phone: '',
+  whatsapp: '',
   email: 'bookings@rsashuttle.co.za',
 } as const
+
+export const hasPublicPhone = Boolean(CONTACT.phone)
+export const hasWhatsApp = Boolean(CONTACT.whatsapp)
+
+export function telHref(phone: string) {
+  return `tel:${phone.replace(/[^\d+]/g, '')}`
+}
 
 /** Stable English values stored on bookings; display via i18n `points.*` keys. */
 export const POINT_KEYS = {

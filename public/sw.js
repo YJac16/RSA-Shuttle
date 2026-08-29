@@ -1,6 +1,6 @@
 /* RSA Shuttle — shell cache only */
-const CACHE = 'rsa-shuttle-shell-v1'
-const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/og-image.svg']
+const CACHE = 'rsa-shuttle-shell-v2'
+const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/og-image.svg', '/hero.jpg']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()))
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       const network = fetch(request)
         .then((response) => {
-          if (response.ok && (url.pathname === '/' || url.pathname.match(/\.(js|css|svg|png|webmanifest)$/))) {
+          if (response.ok && (url.pathname === '/' || url.pathname.match(/\.(js|css|svg|png|jpe?g|webp|webmanifest)$/))) {
             const copy = response.clone()
             caches.open(CACHE).then((cache) => cache.put(request, copy))
           }
