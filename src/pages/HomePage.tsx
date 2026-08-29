@@ -55,13 +55,26 @@ function MobileBookBar() {
 
 function Hero() {
   const { t, locale } = useTranslation()
+  const [heroFailed, setHeroFailed] = useState(false)
+
   return (
     <section className="relative min-h-[min(78dvh,720px)] sm:min-h-[min(92dvh,880px)] flex items-end overflow-hidden">
+      <div className="absolute inset-0 hero-fallback" aria-hidden />
+      {!heroFailed && (
+        <img
+          src="/hero.jpg"
+          alt="Sir Lowry's Pass on the N2 between Cape Town and the Eastern Cape"
+          width={1920}
+          height={1268}
+          className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
+          onError={() => setHeroFailed(true)}
+        />
+      )}
       <div
-        className="absolute inset-0 bg-cover bg-center"
+        className="absolute inset-0"
         style={{
-          backgroundImage:
-            'linear-gradient(180deg, rgb(12 18 16 / 0.35) 0%, rgb(12 18 16 / 0.55) 40%, rgb(12 18 16 / 0.92) 100%), url(https://images.unsplash.com/photo-1544620341-11cdd01f1bba?auto=format&fit=crop&w=2000&q=80)',
+          background:
+            'linear-gradient(180deg, rgb(12 18 16 / 0.28) 0%, rgb(12 18 16 / 0.45) 40%, rgb(12 18 16 / 0.88) 100%)',
         }}
       />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(212_140_40/0.18),transparent_50%)]" />

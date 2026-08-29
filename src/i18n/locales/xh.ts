@@ -86,7 +86,7 @@ export const xh: Messages = {
   'faq.q2': 'Ndingathwala impahla engakanani?',
   'faq.a2': 'Ibhegi enye eqhelekileyo ibandakanyiwe. Impahla eyongezelelweyo ayikho — nceda uhamba ngokulula okanye uqhagamshelane nathi.',
   'faq.q3': 'Ndingayirhoxisa ibhukisho yam?',
-  'faq.a3': 'Imigaqo yokurhoxisa isetwa liqela lethu. Qhagamshelana ne-bookings@rsashuttle.co.za okanye WhatsApp.',
+  'faq.a3': 'Imigaqo yokurhoxisa isetwa liqela lethu. Qhagamshelana ne-bookings@rsashuttle.co.za.',
   'faq.q4': 'Abantwana bangahamba?',
   'faq.a4': 'Ewe — abantwana bafuna isihlalo sabo ngexabiso elipheleleyo. Imigaqo yeentsana inokuqinisekiswa xa ubhukisha.',
   'faq.q5': 'Nisebenzisa isithuthi esinjani?',

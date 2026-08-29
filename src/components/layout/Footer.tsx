@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Mail, MessageCircle, Phone } from 'lucide-react'
-import { BUSINESS_NAME, CONTACT } from '@/lib/constants'
+import { BUSINESS_NAME, CONTACT, hasPublicPhone, hasWhatsApp, telHref } from '@/lib/constants'
 import { useTranslation } from '@/i18n'
 
 export function Footer() {
@@ -55,26 +55,30 @@ export function Footer() {
           <div>
             <h4 className="font-display font-semibold mb-4 text-gold-300">{t('footer.contact')}</h4>
             <ul className="space-y-3 text-sm text-white/75">
-              <li>
-                <a
-                  href={`tel:${CONTACT.phone}`}
-                  className="flex items-center gap-2.5 hover:text-white transition-colors"
-                >
-                  <Phone className="h-4 w-4 text-gold-400" />
-                  {CONTACT.phone}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`https://wa.me/${CONTACT.whatsapp}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2.5 hover:text-white transition-colors"
-                >
-                  <MessageCircle className="h-4 w-4 text-gold-400" />
-                  {t('footer.whatsapp')}
-                </a>
-              </li>
+              {hasPublicPhone && (
+                <li>
+                  <a
+                    href={telHref(CONTACT.phone)}
+                    className="flex items-center gap-2.5 hover:text-white transition-colors"
+                  >
+                    <Phone className="h-4 w-4 text-gold-400" />
+                    {CONTACT.phone}
+                  </a>
+                </li>
+              )}
+              {hasWhatsApp && (
+                <li>
+                  <a
+                    href={`https://wa.me/${CONTACT.whatsapp}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2.5 hover:text-white transition-colors"
+                  >
+                    <MessageCircle className="h-4 w-4 text-gold-400" />
+                    {t('footer.whatsapp')}
+                  </a>
+                </li>
+              )}
               <li>
                 <a
                   href={`mailto:${CONTACT.email}`}

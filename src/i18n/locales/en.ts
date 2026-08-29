@@ -86,7 +86,7 @@ export const en: Messages = {
   'faq.q2': 'How much luggage can I bring?',
   'faq.a2': 'One standard bag is included with your fare. Extra luggage is currently unavailable — please travel light or contact us for special arrangements.',
   'faq.q3': 'Can I cancel my booking?',
-  'faq.a3': 'Cancellation terms are set by our admin team. Contact bookings@rsashuttle.co.za or WhatsApp us for assistance with cancellations and refunds.',
+  'faq.a3': 'Cancellation terms are set by our admin team. Contact bookings@rsashuttle.co.za for assistance with cancellations and refunds.',
   'faq.q4': 'Can children travel?',
   'faq.a4': 'Yes — children require their own seat at the full fare. Infants and child seating policies can be confirmed with our team when booking.',
   'faq.q5': 'What vehicle do you use?',

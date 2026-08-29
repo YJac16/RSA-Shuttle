@@ -102,6 +102,13 @@
     background: linear-gradient(135deg, var(--color-brand-700) 0%, var(--color-brand-900) 50%, var(--color-ink) 100%);
   }
 
+  .hero-fallback {
+    background:
+      radial-gradient(ellipse 70% 55% at 78% 18%, rgb(212 140 40 / 0.28), transparent 58%),
+      radial-gradient(ellipse 50% 40% at 12% 80%, rgb(68 135 90 / 0.22), transparent 55%),
+      linear-gradient(160deg, #326c45 0%, #1c3927 42%, #0c1210 100%);
+  }
+
   .gradient-gold {
     background: linear-gradient(135deg, var(--color-gold-400), var(--color-gold-600));
   }
